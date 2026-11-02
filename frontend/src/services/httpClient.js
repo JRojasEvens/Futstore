@@ -21,7 +21,7 @@ http.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401 && getSession()) {
       clearSession()
-      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(UNAUTHORIZED_EVENT))
     }
     return Promise.reject(error)
   },

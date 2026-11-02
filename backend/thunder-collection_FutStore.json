@@ -1,0 +1,753 @@
+{
+  "client": "Thunder Client",
+  "collectionName": "FutStore API",
+  "collectionId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+  "dateExported": "2026-10-29T02:45:51.000Z",
+  "version": "1.2",
+  "folders": [
+    {
+      "_id": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Autenticación",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 10000
+    },
+    {
+      "_id": "2d90d2f8-d799-47d2-b81e-daa0b98243b6",
+      "name": "Usuario",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 20000
+    },
+    {
+      "_id": "d2623743-3cba-464e-9c4a-c1bf1af0cd3d",
+      "name": "Catálogo",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 30000
+    },
+    {
+      "_id": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Publicaciones",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 40000
+    },
+    {
+      "_id": "79be1daf-b66e-4526-a1d3-44effc43e25a",
+      "name": "Favoritos",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 50000
+    },
+    {
+      "_id": "917fa559-eee1-493f-bffa-5e7cdf91fb82",
+      "name": "Mensajes",
+      "containerId": "",
+      "created": "2026-10-29T02:45:51.000Z",
+      "sortNum": 60000
+    }
+  ],
+  "requests": [
+    {
+      "_id": "c4967418-6c31-4155-8f9a-cb188baefc50",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Registro (201)",
+      "url": "{{baseUrl}}/users",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"nuevo_usuario\",\n  \"email\": \"nuevo@futstore.cl\",\n  \"password\": \"12345678\",\n  \"picture\": \"\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "f614ac9f-0569-4684-bfaf-5d1225d17ffe",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Registro con contraseña corta (400)",
+      "url": "{{baseUrl}}/users",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"otro_usuario\",\n  \"email\": \"otro@futstore.cl\",\n  \"password\": \"123\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "2fd084e2-2d74-4dd7-bc84-c8a2e7149158",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Registro con correo repetido (409)",
+      "url": "{{baseUrl}}/users",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"otro_usuario\",\n  \"email\": \"demo@futstore.cl\",\n  \"password\": \"12345678\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ba0facc9-0f8f-47c1-a9aa-b1aca75227af",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Login (200) — guarda el token",
+      "url": "{{baseUrl}}/login",
+      "method": "POST",
+      "sortNum": 40000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.token",
+          "action": "setto",
+          "value": "{{token}}"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"demo@futstore.cl\",\n  \"password\": \"12345678\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "44a64d10-a21c-4ab6-b20c-79b67b3a569a",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "933bb914-277f-4978-a042-fbaedeeb4370",
+      "name": "Login con clave incorrecta (401)",
+      "url": "{{baseUrl}}/login",
+      "method": "POST",
+      "sortNum": 50000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"demo@futstore.cl\",\n  \"password\": \"incorrecta\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "dd6de744-5777-4a5f-a082-fdc355c3f28a",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "2d90d2f8-d799-47d2-b81e-daa0b98243b6",
+      "name": "Mi perfil (200)",
+      "url": "{{baseUrl}}/users/me",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "482592b9-b05a-4db7-91e3-ff759440a195",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "2d90d2f8-d799-47d2-b81e-daa0b98243b6",
+      "name": "Editar mi perfil (200)",
+      "url": "{{baseUrl}}/users/me",
+      "method": "PUT",
+      "sortNum": 70000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"username\": \"demo\",\n  \"picture\": \"https://ejemplo.com/foto.png\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "54375b74-3f06-4b31-b17b-ee1dd217afd0",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "2d90d2f8-d799-47d2-b81e-daa0b98243b6",
+      "name": "Mis publicaciones (200)",
+      "url": "{{baseUrl}}/users/me/posts",
+      "method": "GET",
+      "sortNum": 80000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "abee183c-74a9-489e-9d0c-bf4ea58d9dae",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "2d90d2f8-d799-47d2-b81e-daa0b98243b6",
+      "name": "Mi perfil sin token (401)",
+      "url": "{{baseUrl}}/users/me",
+      "method": "GET",
+      "sortNum": 90000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "c0daa87c-6b56-467c-851c-e692e3bab458",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "d2623743-3cba-464e-9c4a-c1bf1af0cd3d",
+      "name": "Catálogo de cartas (200)",
+      "url": "{{baseUrl}}/cards?search=lucas",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "453d638f-fdb8-446d-9b8f-80696b355a0c",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Cartas destacadas — pública (200)",
+      "url": "{{baseUrl}}/posts/featured",
+      "method": "GET",
+      "sortNum": 110000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ]
+    },
+    {
+      "_id": "098d1775-d9b9-4a21-84ab-b72a612fe0cd",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Galería con filtros (200)",
+      "url": "{{baseUrl}}/posts?rarity=5&sort=price_desc&page=1&limit=12",
+      "method": "GET",
+      "sortNum": 120000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "e65f1702-db48-4551-ac4d-cc90bb34eadd",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Galería sin token (401)",
+      "url": "{{baseUrl}}/posts",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "401"
+        }
+      ]
+    },
+    {
+      "_id": "7e921d60-f6ed-423d-9111-87935cb50cd0",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Detalle de publicación (200)",
+      "url": "{{baseUrl}}/posts/1",
+      "method": "GET",
+      "sortNum": 140000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "6f614093-f243-453a-89ef-0b25fea4d06b",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Detalle inexistente (404)",
+      "url": "{{baseUrl}}/posts/9999",
+      "method": "GET",
+      "sortNum": 150000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "404"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "f7633378-b8ef-4e8f-a4e8-5b01c3e871a1",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Crear publicación (201)",
+      "url": "{{baseUrl}}/posts",
+      "method": "POST",
+      "sortNum": 160000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        },
+        {
+          "type": "set-env-var",
+          "custom": "json.id",
+          "action": "setto",
+          "value": "{{postId}}"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"card_id\": 4,\n  \"title\": \"Portero confiable\",\n  \"description\": \"Poco uso\",\n  \"price\": 7000\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "418f5ce9-a230-4ea1-9f26-3860cd76990e",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Crear con precio inválido (400)",
+      "url": "{{baseUrl}}/posts",
+      "method": "POST",
+      "sortNum": 170000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"card_id\": 4,\n  \"title\": \"Sin precio\",\n  \"price\": 0\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "ddeef851-d22b-4914-a8fb-9af41033ec13",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Editar mi publicación (200)",
+      "url": "{{baseUrl}}/posts/{{postId}}",
+      "method": "PUT",
+      "sortNum": 180000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"price\": 6500,\n  \"status\": \"available\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "34a222ee-b8e7-4e9d-8d21-7b985d63c1a9",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Editar publicación ajena (403)",
+      "url": "{{baseUrl}}/posts/1",
+      "method": "PUT",
+      "sortNum": 190000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "403"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"price\": 1\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "57ac97f8-5098-4ee9-b665-546de9a3cf7f",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "8fe800a1-eae0-4acd-9ce3-fde9fd0720cb",
+      "name": "Eliminar mi publicación (204)",
+      "url": "{{baseUrl}}/posts/{{postId}}",
+      "method": "DELETE",
+      "sortNum": 200000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "b80a09ac-9d9e-4a2a-a3eb-6aa40055165b",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "79be1daf-b66e-4526-a1d3-44effc43e25a",
+      "name": "Mis favoritos (200)",
+      "url": "{{baseUrl}}/favorites",
+      "method": "GET",
+      "sortNum": 210000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "200"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "aeb194e1-25f5-4c19-bded-357c12cac26f",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "79be1daf-b66e-4526-a1d3-44effc43e25a",
+      "name": "Guardar favorito (201)",
+      "url": "{{baseUrl}}/favorites",
+      "method": "POST",
+      "sortNum": 220000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"post_id\": 3\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "71f124a0-d367-4843-afad-802b050b85a2",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "79be1daf-b66e-4526-a1d3-44effc43e25a",
+      "name": "Guardar favorito repetido (409)",
+      "url": "{{baseUrl}}/favorites",
+      "method": "POST",
+      "sortNum": 230000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "409"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"post_id\": 3\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "57785205-3db0-4ada-814d-7b4a412a07de",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "79be1daf-b66e-4526-a1d3-44effc43e25a",
+      "name": "Quitar favorito (204)",
+      "url": "{{baseUrl}}/favorites/3",
+      "method": "DELETE",
+      "sortNum": 240000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "204"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      }
+    },
+    {
+      "_id": "d5a9aa4a-bb84-4387-84f5-9ca58ca7a02f",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "917fa559-eee1-493f-bffa-5e7cdf91fb82",
+      "name": "Enviar mensaje al vendedor (201)",
+      "url": "{{baseUrl}}/posts/1/messages",
+      "method": "POST",
+      "sortNum": 250000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "201"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"body\": \"Hola, ¿sigue disponible?\"\n}",
+        "form": []
+      }
+    },
+    {
+      "_id": "eef2a2cf-293b-45a9-9002-a7dfbb563d37",
+      "colId": "86fcd69c-b28d-46c0-a040-bcd830226356",
+      "containerId": "917fa559-eee1-493f-bffa-5e7cdf91fb82",
+      "name": "Mensaje a mi propia publicación (400)",
+      "url": "{{baseUrl}}/posts/13/messages",
+      "method": "POST",
+      "sortNum": 260000,
+      "created": "2026-10-29T02:45:51.000Z",
+      "modified": "2026-10-29T02:45:51.000Z",
+      "headers": [],
+      "params": [],
+      "tests": [
+        {
+          "type": "res-code",
+          "custom": "",
+          "action": "equal",
+          "value": "400"
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": "{{token}}"
+      },
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"body\": \"hola\"\n}",
+        "form": []
+      }
+    }
+  ]
+}

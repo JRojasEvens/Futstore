@@ -14,12 +14,8 @@
 | GET | `/users/me` | 🔒 | Datos del usuario logueado |
 | PUT | `/users/me` | 🔒 | Editar perfil |
 | GET | `/cards` | 🔒 | Catálogo de cartas (para el formulario de publicar) |
-<<<<<<< HEAD
 | GET | `/posts` | 🔒 | Galería de publicaciones con filtros (solo las disponibles) |
 | GET | `/posts/featured` | No | Cartas destacadas de la página principal _(agregado en el Hito 2)_ |
-=======
-| GET | `/posts` | 🔒 | Galería de publicaciones con filtros |
->>>>>>> 6d7863001e5238dd7e4c97a3eab7e9ff9984829b
 | GET | `/posts/:id` | 🔒 | Detalle de una publicación |
 | POST | `/posts` | 🔒 | Crear publicación |
 | PUT | `/posts/:id` | 🔒 | Editar publicación propia |
@@ -170,7 +166,6 @@ response: 200
 ```
 
 ```
-<<<<<<< HEAD
 // GET /posts/featured   (público, agregado en el Hito 2)
 // La página principal es pública, por eso necesita un endpoint sin sesión.
 // Devuelve hasta 8 publicaciones disponibles, de mayor a menor valoración.
@@ -194,8 +189,6 @@ response: 200
 ```
 
 ```
-=======
->>>>>>> 6d7863001e5238dd7e4c97a3eab7e9ff9984829b
 // GET /posts/:id   🔒
 response: 200
     {
@@ -362,3 +355,14 @@ Todos los errores responden con el mismo formato:
 | 404 | El recurso no existe |
 | 409 | Conflicto, por ejemplo correo ya registrado o favorito duplicado |
 | 500 | Error interno del servidor |
+
+## Notas de implementación
+
+Este contrato está implementado en [`backend/`](../../backend/README.md). Además de lo descrito:
+
+- Todas las rutas cuelgan de `/api` (por ejemplo `POST /api/login`).
+- El nombre de usuario debe tener entre 3 y 40 caracteres y la contraseña entre 8 y 72.
+- Los correos se guardan en minúsculas; el correo y el nombre de usuario no distinguen mayúsculas al comprobar duplicados.
+- Un identificador que no es numérico (`/posts/abc`) responde `400`.
+- Los mensajes admiten hasta 1000 caracteres y el título de una publicación hasta 120.
+- `GET /api/health` informa si el servidor y la base de datos responden.

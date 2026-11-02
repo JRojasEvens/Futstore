@@ -1,0 +1,26 @@
+[
+  {
+    "_id": "fa7ba567-165a-4981-9c04-1ac8296a47ed",
+    "name": "Local",
+    "default": true,
+    "global": false,
+    "local": false,
+    "sortNum": 10000,
+    "created": "2026-10-29T02:45:51.000Z",
+    "modified": "2026-10-29T02:45:51.000Z",
+    "data": [
+      {
+        "name": "baseUrl",
+        "value": "http://localhost:3000/api"
+      },
+      {
+        "name": "token",
+        "value": ""
+      },
+      {
+        "name": "postId",
+        "value": ""
+      }
+    ]
+  }
+]

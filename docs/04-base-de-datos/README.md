@@ -2,7 +2,7 @@
 
 ![Diagrama entidad-relación](diagrama-er.png)
 
-Script completo: [`esquema.sql`](esquema.sql) (PostgreSQL).
+Script de diseño: [`esquema.sql`](esquema.sql) (PostgreSQL). La versión en uso, con datos de ejemplo e índices adicionales, es [`backend/script.sql`](../../backend/script.sql).
 
 ## Tablas
 

@@ -24,10 +24,10 @@ npm run dev              # http://localhost:5173
 
 ### Modo demostración
 
-Como el backend se construye en el Hito 3, la app funciona sin servidor con datos locales (jugadores ficticios) que respetan **exactamente** el formato del contrato de la API. Los cambios (registro, publicaciones, favoritos) se guardan en `localStorage`.
+La app también funciona sin servidor con datos locales (jugadores ficticios) que respetan **exactamente** el formato del contrato de la API. Los cambios (registro, publicaciones, favoritos) se guardan en `localStorage`.
 
 - Cuenta de prueba: `demo@futstore.cl` / `12345678`
-- Para conectar la API real basta con definir en `.env`: `VITE_USE_MOCK=false` y `VITE_API_URL=http://localhost:3000/api`. No hay que tocar ninguna pantalla.
+- Para conectar la API real ([`backend/`](../backend/README.md)) basta con definir en `.env`: `VITE_USE_MOCK=false` y `VITE_API_URL=http://localhost:3000/api`. No hay que tocar ninguna pantalla.
 
 ## Requerimientos del hito
 
