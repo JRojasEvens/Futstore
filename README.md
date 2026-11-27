@@ -9,7 +9,7 @@ Está formada por un **frontend en React** (`frontend/`) y una **API REST con No
 | | |
 |---|---|
 | **Deploy (Vercel)** | **https://futstore-two.vercel.app** |
-| **API (backend)** | _Pendiente de publicar. Ver la [guía de despliegue](docs/06-despliegue/README.md)_ |
+| **API (backend)** | https://futstore-api-v4tu.onrender.com/api/health |
 | **Repositorio (GitHub)** | https://github.com/JRojasEvens/Futstore |
 
 > **Para probarla rápido:** entra al deploy e inicia sesión con la cuenta de demostración `demo@futstore.cl` / `12345678`, o crea tu propia cuenta desde "Regístrate".
@@ -23,7 +23,7 @@ El proyecto se construye en 5 hitos y este repositorio se actualiza con cada uno
 | 1 · Diseño y prototipo | Bocetos, navegación, dependencias, base de datos y contrato de la API | Completado | [`docs/`](docs/) |
 | 2 · Desarrollo Frontend | Aplicación React con React Router, Context API y hooks | Completado | [`frontend/`](frontend/README.md) |
 | 3 · Desarrollo Backend | API REST con Express, PostgreSQL, JWT, CORS y pruebas | Completado | [`backend/`](backend/README.md) |
-| 4 · Integración y despliegue | Configuración de Render, Neon y Vercel, verificación de la integración | Listo para desplegar | [`docs/06-despliegue`](docs/06-despliegue/README.md) |
+| 4 · Integración y despliegue | Configuración de Render, Neon y Vercel, verificación de la integración | Desplegado | [`docs/06-despliegue`](docs/06-despliegue/README.md) |
 | 5 | Por definir | Pendiente | |
 
 ## Funcionalidades
