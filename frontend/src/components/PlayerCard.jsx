@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { colorDeRareza, temaDeCarta } from '../utils/cardTheme.js'
 import { POST_STATUS, formatPrice } from '../utils/constants.js'
 import FavoriteButton from './FavoriteButton.jsx'
 import PlayerAvatar from './PlayerAvatar.jsx'
@@ -7,7 +8,8 @@ import PlayerAvatar from './PlayerAvatar.jsx'
 // y la vista previa del formulario (preview = sin enlaces ni favorito).
 export default function PlayerCard({ post, preview = false, size = 'md' }) {
   const { card, title, price, seller } = post
-  const style = { '--rarity': card.rarity.color }
+  const tema = temaDeCarta(colorDeRareza(card.rarity))
+  const style = { '--card-brillo': tema.brillo, '--card-base': tema.base, '--card-fondo': tema.fondo }
   const statusLabel = post.status && post.status !== 'available' ? POST_STATUS.find((s) => s.value === post.status)?.label : null
 
   const body = (
@@ -23,7 +25,7 @@ export default function PlayerCard({ post, preview = false, size = 'md' }) {
   )
 
   return (
-    <article className={`player-card player-card--${size}`} style={style}>
+    <article className={`player-card player-card--${size} ${tema.clara ? 'player-card--light' : ''}`} style={style}>
       {statusLabel && <span className="player-card__status">{statusLabel}</span>}
       {preview ? (
         <div className="player-card__body">{body}</div>

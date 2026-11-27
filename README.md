@@ -9,7 +9,7 @@ Está formada por un **frontend en React** (`frontend/`) y una **API REST con No
 | | |
 |---|---|
 | **Deploy (Vercel)** | **https://futstore-two.vercel.app** |
-| **API (backend)** | _Aún no desplegada: el deploy funciona en modo demostración. Ver [Despliegue de la API](#despliegue-de-la-api-render--neon)_ |
+| **API (backend)** | _Pendiente de publicar. Ver la [guía de despliegue](docs/06-despliegue/README.md)_ |
 | **Repositorio (GitHub)** | https://github.com/JRojasEvens/Futstore |
 
 > **Para probarla rápido:** entra al deploy e inicia sesión con la cuenta de demostración `demo@futstore.cl` / `12345678`, o crea tu propia cuenta desde "Regístrate".
@@ -23,7 +23,7 @@ El proyecto se construye en 5 hitos y este repositorio se actualiza con cada uno
 | 1 · Diseño y prototipo | Bocetos, navegación, dependencias, base de datos y contrato de la API | Completado | [`docs/`](docs/) |
 | 2 · Desarrollo Frontend | Aplicación React con React Router, Context API y hooks | Completado | [`frontend/`](frontend/README.md) |
 | 3 · Desarrollo Backend | API REST con Express, PostgreSQL, JWT, CORS y pruebas | Completado | [`backend/`](backend/README.md) |
-| 4 | Por definir | Pendiente | |
+| 4 · Integración y despliegue | Configuración de Render, Neon y Vercel, verificación de la integración | Listo para desplegar | [`docs/06-despliegue`](docs/06-despliegue/README.md) |
 | 5 | Por definir | Pendiente | |
 
 ## Funcionalidades
@@ -36,6 +36,19 @@ El proyecto se construye en 5 hitos y este repositorio se actualiza con cada uno
 - **Favoritos:** guardar y quitar publicaciones desde cualquier vista.
 - **Mi perfil:** editar nombre y foto, ver y administrar mis publicaciones (editar, pausar, marcar como vendida, eliminar) y mis favoritos.
 - **Vistas públicas y privadas:** las vistas privadas redirigen a `/login` y, tras iniciar sesión, devuelven al usuario a la página que quería abrir.
+
+## Vista previa
+
+Diseño oscuro: fondo negro, logo morado y el resto en blanco y escala de grises. En las tarjetas, mientras más rara la carta, más clara es (de gris oscuro a casi blanco).
+
+![Portada](docs/capturas/portada.png)
+![Tienda](docs/capturas/tienda.png)
+![Detalle de una carta](docs/capturas/detalle.png)
+![Publicar una carta](docs/capturas/publicar.png)
+
+<img src="docs/capturas/portada-movil.png" alt="Portada en el celular" width="300">
+
+> Capturas del modo demostración, con jugadores de ejemplo. El diseño se adapta a pantallas de escritorio y de celular.
 
 ## Tecnologías
 
@@ -92,6 +105,16 @@ Están en `frontend/.env.example`. La aplicación funciona sin crear el `.env`.
 |----------|-------------------|-------------|
 | `VITE_USE_MOCK` | `true` | `true`: modo demostración, sin servidor. `false`: usa la API real |
 | `VITE_API_URL` | `http://localhost:3000/api` | URL base de la API REST (solo si `VITE_USE_MOCK=false`) |
+
+### Datos de ejemplo
+
+Los jugadores, usuarios y publicaciones de ejemplo viven en **un solo archivo**: [`frontend/src/mocks/data.js`](frontend/src/mocks/data.js). Los usa el modo demostración del frontend y también la base de datos del backend. Para cambiarlos (por ejemplo por jugadores reales):
+
+1. Edita `frontend/src/mocks/data.js`.
+2. Ejecuta `npm run db:generate` dentro de `backend/`. Regenera `backend/script.sql` con el mismo contenido.
+3. Si ya tienes la base de datos publicada, vuelve a cargarla: `npm run db:setup -- --force` apuntando a esa base (borra y recarga todo).
+
+Las fotos de los jugadores no se incluyen: las tarjetas muestran una silueta.
 
 ### Modo demostración
 
@@ -157,46 +180,18 @@ npm test
 
 Cada `git push` a la rama `main` vuelve a desplegar automáticamente. Las rutas como `/tienda` o `/perfil` funcionan al recargar gracias a la regla de reescritura de `vercel.json`.
 
-## Despliegue de la API (Render + Neon)
+## Despliegue de la API y la base de datos (Render + Neon)
 
-Para que la aplicación publicada use la API real y no el modo demostración, hay que publicar la base de datos y el servidor.
+Para que la aplicación publicada use la API real y no el modo demostración hay que publicar la base de datos, la API y conectar el frontend. La guía completa, con los pasos y una lista de comprobación, está en [`docs/06-despliegue`](docs/06-despliegue/README.md). En resumen:
 
-**1. Base de datos en [Neon](https://neon.tech)** (PostgreSQL gratuito)
+1. **Base de datos:** crea un proyecto en [Neon](https://neon.tech) (PostgreSQL gratuito y permanente) y copia su *connection string*.
+2. **API:** en [Render](https://render.com) elige *New + → Blueprint* y el repositorio. El archivo [`render.yaml`](render.yaml) deja todo configurado; solo pegas la `DATABASE_URL` de Neon. Al primer arranque la API crea las tablas y carga los datos de ejemplo.
+3. **Frontend:** en Vercel agrega las variables `VITE_USE_MOCK=false` y `VITE_API_URL=https://TU-SERVICIO.onrender.com/api`, y haz *Redeploy*.
+4. **Verificación:** `npm run smoke -- https://TU-SERVICIO.onrender.com https://futstore-two.vercel.app` (desde `backend/`) prueba todas las funciones contra lo publicado, y `npm run db:check` muestra lo que hay guardado en la base online.
 
-1. Crea una cuenta y un proyecto nuevo.
-2. Copia la **connection string** (empieza con `postgresql://`).
-3. Desde tu computador, carga las tablas y los datos de ejemplo en esa base:
+Cuando el frontend esté conectado, el pie de la página dice **"Conectado a la API"** en lugar de "Modo demostración".
 
-```bash
-cd backend
-DATABASE_URL="PEGA-AQUI-LA-CONNECTION-STRING" DB_SSL=true JWT_SECRET=temporal npm run db:setup
-```
-
-**2. Servidor en [Render](https://render.com)**
-
-1. *New → Web Service* e importa el repositorio de GitHub.
-2. Configura: **Root Directory** `backend`, **Build Command** `npm install`, **Start Command** `npm start`.
-3. En *Environment* agrega:
-
-| Variable | Valor |
-|----------|-------|
-| `DATABASE_URL` | La connection string de Neon |
-| `DB_SSL` | `true` |
-| `JWT_SECRET` | Un texto largo y aleatorio |
-| `CORS_ORIGIN` | La URL de tu frontend en Vercel (por ejemplo `https://futstore.vercel.app`) |
-
-4. Despliega y prueba `https://TU-SERVICIO.onrender.com/api/health`.
-
-> El plan gratuito de Render duerme el servicio tras un rato sin uso: la primera petición puede tardar cerca de un minuto.
-
-**3. Conectar el frontend publicado.** En Vercel, *Settings → Environment Variables*, agrega:
-
-| Variable | Valor |
-|----------|-------|
-| `VITE_USE_MOCK` | `false` |
-| `VITE_API_URL` | `https://TU-SERVICIO.onrender.com/api` |
-
-Luego *Deployments → Redeploy* (las variables `VITE_` se aplican al compilar). Después pon los links reales en la tabla de "Enlaces" de este README.
+> El plan gratuito de Render duerme la API tras 15 minutos sin uso: la primera carga puede tardar cerca de un minuto.
 
 ## Rutas de la aplicación
 
@@ -235,7 +230,8 @@ futstore/
 │   ├── script.sql         tablas y datos de ejemplo
 │   ├── tests/             pruebas con Supertest
 │   └── .env.example
-├── docs/                  documentación de diseño (bocetos, navegación, base de datos y contrato de la API)
+├── docs/                  diseño (bocetos, navegación, base de datos, contrato de la API) y guía de despliegue
+├── render.yaml            configuración para publicar la API en Render
 └── vercel.json
 ```
 

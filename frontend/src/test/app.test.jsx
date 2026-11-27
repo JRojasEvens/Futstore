@@ -4,8 +4,18 @@ import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../App.jsx'
 import AppProviders from '../context/AppProviders.jsx'
+import { buildSeed } from '../mocks/data.js'
 import { mockConfig, resetMockDb } from '../services/mockApi.js'
 import { clearSession, getSession, saveSession } from '../services/session.js'
+import { RARITIES } from '../utils/constants.js'
+
+// Lo esperado se calcula desde los datos de ejemplo, no desde nombres fijos de jugadores
+const SEED = buildSeed()
+const carta = (id) => SEED.cards.find((c) => c.id === id)
+const publicacion = (id) => SEED.posts.find((p) => p.id === id)
+const jugadorDe = (postId) => carta(publicacion(postId).card_id).player_name
+const vendedorDe = (postId) => SEED.users.find((u) => u.id === publicacion(postId).seller_id).username
+const rarezaDe = (cartaId) => RARITIES.find((r) => r.id === carta(cartaId).rarity_id).name
 
 const renderApp = (path = '/') =>
   render(
@@ -78,7 +88,7 @@ describe('Rutas privadas y sesión (Context)', () => {
     renderApp('/tienda/1')
     await login(user)
     expect(await screen.findByText(/Detalle de publicación/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 1, name: /Andrés Bastidas/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: (nombre) => nombre.includes(jugadorDe(1)) })).toBeInTheDocument()
   })
 
   it('con sesión, /login redirige a la tienda', async () => {
@@ -105,9 +115,11 @@ describe('Rutas privadas y sesión (Context)', () => {
 describe('Tienda', () => {
   it('filtra por rareza usando la URL y la API', async () => {
     startSession()
-    renderApp('/tienda?rarity=5')
-    expect(await screen.findByText('2 publicaciones')).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+    const rareza = carta(publicacion(1).card_id).rarity_id
+    const esperados = SEED.posts.filter((p) => p.status === 'available' && carta(p.card_id).rarity_id === rareza).length
+    renderApp(`/tienda?rarity=${rareza}`)
+    expect(await screen.findByText(`${esperados} ${esperados === 1 ? 'publicación' : 'publicaciones'}`)).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(esperados)
   })
 
   it('el formulario de filtros aplica la búsqueda por nombre', async () => {
@@ -115,10 +127,11 @@ describe('Tienda', () => {
     startSession()
     renderApp('/tienda')
     await screen.findAllByRole('article')
-    await user.type(screen.getByLabelText('Buscar jugador'), 'Hugo')
+    const buscado = jugadorDe(4)
+    await user.type(screen.getByLabelText('Buscar jugador'), buscado)
     await user.click(screen.getByRole('button', { name: 'Aplicar filtros' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1))
-    expect(screen.getByRole('heading', { name: 'Hugo Salazar' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: buscado })).toBeInTheDocument()
   })
 
   it('muestra un mensaje cuando no hay resultados', async () => {
@@ -159,21 +172,22 @@ describe('Publicar y perfil', () => {
     startSession()
     renderApp('/publicar')
 
-    const option = await screen.findByRole('option', { name: /Joaquín Salvatierra/ })
+    const elegida = carta(4)
+    const option = await screen.findByRole('option', { name: (nombre) => nombre.includes(elegida.player_name) })
     await user.selectOptions(screen.getByLabelText('Carta'), option)
-    expect(screen.getByLabelText('Título de la publicación')).toHaveValue('Joaquín Salvatierra · Rara 84')
+    expect(screen.getByLabelText('Título de la publicación')).toHaveValue(`${elegida.player_name} · ${rarezaDe(4)} ${elegida.overall}`)
     await user.type(screen.getByLabelText('Precio (monedas)'), '7500')
     await user.click(screen.getByRole('button', { name: 'Publicar' }))
 
     expect(await screen.findByRole('heading', { name: 'demo' })).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: 'Joaquín Salvatierra' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: elegida.player_name })).toBeInTheDocument()
   })
 
   it('no deja publicar sin elegir una carta', async () => {
     const user = userEvent.setup()
     startSession()
     renderApp('/publicar')
-    await screen.findByRole('option', { name: /Joaquín Salvatierra/ })
+    await screen.findByRole('option', { name: (nombre) => nombre.includes(carta(4).player_name) })
     await user.type(screen.getByLabelText('Título de la publicación'), 'Algo')
     await user.type(screen.getByLabelText('Precio (monedas)'), '100')
     await user.click(screen.getByRole('button', { name: 'Publicar' }))
@@ -192,6 +206,6 @@ describe('Publicar y perfil', () => {
     renderApp('/tienda/1')
     await user.type(await screen.findByLabelText('Enviar un mensaje al vendedor'), 'Hola, ¿sigue disponible?')
     await user.click(screen.getByRole('button', { name: 'Enviar mensaje' }))
-    expect(await screen.findByText('Mensaje enviado a karla_fut')).toBeInTheDocument()
+    expect(await screen.findByText(`Mensaje enviado a ${vendedorDe(1)}`)).toBeInTheDocument()
   })
 })

@@ -1,5 +1,8 @@
 -- FutStore · script de la base de datos (PostgreSQL)
 --
+-- ARCHIVO GENERADO: no lo edites a mano. Para cambiar los datos de ejemplo edita
+-- frontend/src/mocks/data.js y ejecuta: npm run db:generate
+--
 -- Crea las tablas del diseño (docs/04-base-de-datos) y carga datos de ejemplo.
 -- ¡Cuidado! Borra las tablas si ya existen, así que reinicia la base de datos.
 --
@@ -83,18 +86,17 @@ CREATE INDEX idx_messages_post  ON messages(post_id);
 -- ---------- Datos de ejemplo ----------
 
 INSERT INTO rarities (id, name, color) VALUES
-  (1, 'Común', '#8a9a94'),
-  (2, 'Rara', '#2f7fc4'),
-  (3, 'Épica', '#8a4fd0'),
-  (4, 'Leyenda', '#d99a0b'),
-  (5, 'Icono', '#12a88a');
+  (1, 'Común', '#3b3b3b'),
+  (2, 'Rara', '#6f6f6f'),
+  (3, 'Épica', '#9d9d9d'),
+  (4, 'Leyenda', '#cbcbcb'),
+  (5, 'Icono', '#f3f3f3');
 
 INSERT INTO users (id, username, email, password_hash, picture, created_at) VALUES
-  (1, 'demo', 'demo@futstore.cl', '$2b$10$58w8csZ6I8zPF40lPLHLqO.prabuOW5NtIsiEis41/.z5vuvsS/mS', '', '2026-09-01T10:00:00Z'),
-  (2, 'karla_fut', 'karla@futstore.cl', '$2b$10$58w8csZ6I8zPF40lPLHLqO.prabuOW5NtIsiEis41/.z5vuvsS/mS', '', '2026-09-03T10:00:00Z'),
-  (3, 'tito_cards', 'tito@futstore.cl', '$2b$10$58w8csZ6I8zPF40lPLHLqO.prabuOW5NtIsiEis41/.z5vuvsS/mS', '', '2026-09-05T10:00:00Z');
+  (1, 'demo', 'demo@futstore.cl', '$2b$10$FutStoreDemoSalt2026aOSmUdRRt5drd8mu.0lSi.9mHNegXGaG2', '', '2026-09-01T10:00:00Z'),
+  (2, 'karla_fut', 'karla@futstore.cl', '$2b$10$FutStoreDemoSalt2026aOSmUdRRt5drd8mu.0lSi.9mHNegXGaG2', '', '2026-09-03T10:00:00Z'),
+  (3, 'tito_cards', 'tito@futstore.cl', '$2b$10$FutStoreDemoSalt2026aOSmUdRRt5drd8mu.0lSi.9mHNegXGaG2', '', '2026-09-05T10:00:00Z');
 
--- Jugadores ficticios
 INSERT INTO cards (id, rarity_id, player_name, position, club, nation, overall, pace, shooting, passing, dribbling, defending, physical, image_url) VALUES
   (1, 4, 'Lucas Benítez', 'DC', 'Real Costanera', 'Argentina', 91, 88, 92, 81, 89, 42, 80, NULL),
   (2, 3, 'Mateo Arriaga', 'MCO', 'Atlético Riomar', 'España', 88, 80, 84, 90, 89, 58, 70, NULL),
@@ -133,8 +135,8 @@ INSERT INTO favorites (id, user_id, post_id) VALUES
   (1, 1, 2);
 
 -- Sincroniza los contadores de los id automáticos con los datos cargados
-SELECT setval(pg_get_serial_sequence('users', 'id'),     (SELECT MAX(id) FROM users));
-SELECT setval(pg_get_serial_sequence('rarities', 'id'),  (SELECT MAX(id) FROM rarities));
-SELECT setval(pg_get_serial_sequence('cards', 'id'),     (SELECT MAX(id) FROM cards));
-SELECT setval(pg_get_serial_sequence('posts', 'id'),     (SELECT MAX(id) FROM posts));
+SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT MAX(id) FROM users));
+SELECT setval(pg_get_serial_sequence('rarities', 'id'), (SELECT MAX(id) FROM rarities));
+SELECT setval(pg_get_serial_sequence('cards', 'id'), (SELECT MAX(id) FROM cards));
+SELECT setval(pg_get_serial_sequence('posts', 'id'), (SELECT MAX(id) FROM posts));
 SELECT setval(pg_get_serial_sequence('favorites', 'id'), (SELECT MAX(id) FROM favorites));

@@ -7,7 +7,10 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "jest --runInBand",
-    "db:setup": "node scripts/setup-db.js"
+    "db:setup": "node scripts/setup-db.js",
+    "db:check": "node scripts/check-db.js",
+    "smoke": "node scripts/smoke.js",
+    "db:generate": "node scripts/generate-script-sql.js"
   },
   "license": "ISC",
   "dependencies": {

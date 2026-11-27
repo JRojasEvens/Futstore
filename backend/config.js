@@ -18,6 +18,8 @@ module.exports = {
   port: Number(process.env.PORT) || 3000,
   databaseUrl,
   dbSsl: process.env.DB_SSL === 'true',
+  // true: al iniciar, si la base está vacía (sin tablas) se crean las tablas y los datos de ejemplo
+  autoSetupDb: process.env.AUTO_SETUP_DB === 'true',
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   // Orígenes permitidos por CORS, separados por coma. Vacío = cualquier origen

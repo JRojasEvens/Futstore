@@ -11,6 +11,11 @@ const CLAVE = '12345678'
 const bearer = (token) => ({ Authorization: `Bearer ${token}` })
 const iniciarSesion = async (email) => (await request(app).post('/api/login').send({ email, password: CLAVE })).body.token
 
+// Las pruebas calculan lo esperado desde la propia base de datos (no desde nombres fijos de jugadores),
+// así siguen valiendo si se cambian los datos de ejemplo en frontend/src/mocks/data.js
+const contar = async (sql, params = []) => (await pool.query(sql, params)).rows[0].n
+const DISPONIBLES = "SELECT COUNT(*)::int AS n FROM posts WHERE status = 'available'"
+
 let demo // id 1: publicaciones 13 y 14, favorito: publicación 2
 let karla // id 2: vendedora de la publicación 1
 
@@ -24,6 +29,19 @@ beforeAll(async () => {
 
 beforeEach(ejecutarScript)
 afterAll(() => pool.end())
+
+describe('Datos de ejemplo (lo que asumen estas pruebas)', () => {
+  it('cumplen la estructura esperada', async () => {
+    const dueno = async (id) => contar('SELECT seller_id AS n FROM posts WHERE id = $1', [id])
+    expect(await dueno(1)).toBe(2) // la publicación 1 es de karla_fut
+    expect(await dueno(13)).toBe(1) // las publicaciones 13 y 14 son de demo
+    expect(await dueno(14)).toBe(1)
+    expect(await contar("SELECT COUNT(*)::int AS n FROM posts WHERE status = 'paused'")).toBeGreaterThan(0)
+    expect(await contar('SELECT COUNT(*)::int AS n FROM favorites WHERE user_id = 1 AND post_id = 2')).toBe(1)
+    expect(await contar(DISPONIBLES)).toBeGreaterThanOrEqual(12)
+    expect(await contar('SELECT COUNT(*)::int AS n FROM users WHERE id IN (1, 2, 3)')).toBe(3)
+  })
+})
 
 describe('Servidor', () => {
   it('GET /api/health responde 200 con la base de datos conectada', async () => {
@@ -193,8 +211,9 @@ describe('GET /api/posts (galería)', () => {
   it('devuelve total, página y resultados con la forma del contrato', async () => {
     const res = await request(app).get('/api/posts').set(bearer(demo))
     expect(res.status).toBe(200)
-    expect(res.body).toMatchObject({ total: 14, page: 1, limit: 12 })
-    expect(res.body.results).toHaveLength(12)
+    const disponibles = await contar(DISPONIBLES)
+    expect(res.body).toMatchObject({ total: disponibles, page: 1, limit: 12 })
+    expect(res.body.results).toHaveLength(Math.min(12, disponibles))
     expect(res.body.results[0]).toMatchObject({
       id: expect.any(Number),
       title: expect.any(String),
@@ -208,21 +227,37 @@ describe('GET /api/posts (galería)', () => {
 
   it('no muestra las publicaciones pausadas', async () => {
     const res = await request(app).get('/api/posts?limit=50').set(bearer(demo))
+    const pausadas = (await pool.query("SELECT id FROM posts WHERE status <> 'available'")).rows.map((r) => r.id)
+    expect(pausadas.length).toBeGreaterThan(0)
     expect(res.body.results.every((p) => p.status === 'available')).toBe(true)
-    expect(res.body.results.some((p) => p.id === 15)).toBe(false)
+    expect(res.body.results.some((p) => pausadas.includes(p.id))).toBe(false)
   })
 
   it('filtra por rareza', async () => {
-    const res = await request(app).get('/api/posts?rarity=5').set(bearer(demo))
-    expect(res.body.total).toBe(2)
-    expect(res.body.results.every((p) => p.card.rarity.name === 'Icono')).toBe(true)
+    const { rows } = await pool.query(
+      `SELECT r.id, r.name, COUNT(*)::int AS n
+         FROM posts p JOIN cards c ON c.id = p.card_id JOIN rarities r ON r.id = c.rarity_id
+        WHERE p.status = 'available' GROUP BY r.id, r.name ORDER BY n DESC, r.id LIMIT 1`,
+    )
+    const { id, name, n } = rows[0]
+    const res = await request(app).get(`/api/posts?rarity=${id}&limit=50`).set(bearer(demo))
+    expect(res.body.total).toBe(n)
+    expect(res.body.results.every((p) => p.card.rarity.name === name)).toBe(true)
   })
 
   it('filtra por jugador, posición, club, valoración y precio', async () => {
     const get = async (q) => (await request(app).get(`/api/posts?${q}`).set(bearer(demo))).body
-    expect((await get('search=hugo')).total).toBe(1)
-    expect((await get('position=POR')).total).toBe(2)
-    expect((await get('club=sporting')).total).toBeGreaterThan(0)
+    const { rows: [ej] } = await pool.query(
+      `SELECT c.player_name, c.position, c.club FROM posts p JOIN cards c ON c.id = p.card_id
+        WHERE p.status = 'available' ORDER BY p.id LIMIT 1`,
+    )
+    const porNombre = await get(`search=${encodeURIComponent(ej.player_name)}`)
+    expect(porNombre.total).toBeGreaterThanOrEqual(1)
+    expect(porNombre.results.some((p) => p.card.player_name === ej.player_name)).toBe(true)
+    const desdeSql = (condicion, valor) =>
+      contar(`SELECT COUNT(*)::int AS n FROM posts p JOIN cards c ON c.id = p.card_id WHERE p.status = 'available' AND ${condicion}`, [valor])
+    expect((await get(`position=${ej.position}`)).total).toBe(await desdeSql('c.position = $1', ej.position))
+    expect((await get(`club=${encodeURIComponent(ej.club)}`)).total).toBe(await desdeSql('c.club ILIKE $1', `%${ej.club}%`))
     expect((await get('min_overall=90')).results.every((p) => p.card.overall >= 90)).toBe(true)
     expect((await get('min_price=5000&max_price=20000')).results.every((p) => p.price >= 5000 && p.price <= 20000)).toBe(true)
   })
@@ -234,9 +269,10 @@ describe('GET /api/posts (galería)', () => {
   })
 
   it('pagina los resultados', async () => {
-    const res = await request(app).get('/api/posts?limit=5&page=3').set(bearer(demo))
-    expect(res.body).toMatchObject({ page: 3, limit: 5, total: 14 })
-    expect(res.body.results).toHaveLength(4)
+    const total = await contar(DISPONIBLES)
+    const res = await request(app).get('/api/posts?limit=5&page=2').set(bearer(demo))
+    expect(res.body).toMatchObject({ page: 2, limit: 5, total })
+    expect(res.body.results).toHaveLength(Math.max(0, Math.min(5, total - 5)))
   })
 
   it('marca is_favorite según el usuario que consulta', async () => {
@@ -254,25 +290,30 @@ describe('GET /api/posts (galería)', () => {
   })
 
   it('ignora intentos de inyección SQL en los filtros', async () => {
+    const antes = await contar('SELECT COUNT(*)::int AS n FROM posts')
     const ataque = encodeURIComponent("'; DROP TABLE posts; --")
     const res = await request(app).get(`/api/posts?search=${ataque}&sort=${ataque}`).set(bearer(demo))
     expect(res.status).toBe(200)
     expect(res.body.total).toBe(0)
-    const { rows } = await pool.query('SELECT COUNT(*) FROM posts')
-    expect(Number(rows[0].count)).toBe(15)
+    expect(await contar('SELECT COUNT(*)::int AS n FROM posts')).toBe(antes)
   })
 })
 
 describe('GET /api/posts/:id (detalle)', () => {
   it('200: incluye estadísticas, descripción y vendedor', async () => {
+    const { rows: [esperado] } = await pool.query(
+      `SELECT c.player_name, c.club, c.nation, r.id AS rarity_id, r.name AS rarity_name, u.id AS seller_id, u.username
+         FROM posts p JOIN cards c ON c.id = p.card_id JOIN rarities r ON r.id = c.rarity_id JOIN users u ON u.id = p.seller_id
+        WHERE p.id = 1`,
+    )
     const res = await request(app).get('/api/posts/1').set(bearer(demo))
     expect(res.status).toBe(200)
     expect(res.body).toMatchObject({
       id: 1,
       description: expect.any(String),
       is_favorite: false,
-      card: { player_name: 'Andrés Bastidas', club: expect.any(String), nation: expect.any(String), rarity: { id: 5, name: 'Icono' } },
-      seller: { id: 2, username: 'karla_fut' },
+      card: { player_name: esperado.player_name, club: esperado.club, nation: esperado.nation, rarity: { id: esperado.rarity_id, name: esperado.rarity_name } },
+      seller: { id: esperado.seller_id, username: esperado.username },
     })
     expect(Object.keys(res.body.card.stats).sort()).toEqual(['defending', 'dribbling', 'pace', 'passing', 'physical', 'shooting'])
   })
@@ -331,10 +372,10 @@ describe('PUT y DELETE /api/posts/:id (autorización)', () => {
   })
 
   it('403: otro usuario no puede editarla', async () => {
+    const antes = await contar('SELECT price AS n FROM posts WHERE id = 1')
     const res = await request(app).put('/api/posts/1').set(bearer(demo)).send({ price: 1 })
     expect(res.status).toBe(403)
-    const { rows } = await pool.query('SELECT price FROM posts WHERE id = 1')
-    expect(rows[0].price).toBe(98000)
+    expect(await contar('SELECT price AS n FROM posts WHERE id = 1')).toBe(antes)
   })
 
   it('403: otro usuario no puede eliminarla', async () => {
@@ -443,9 +484,16 @@ describe('Perfil y catálogo', () => {
   it('GET /api/cards devuelve el catálogo y permite buscar', async () => {
     const todas = await request(app).get('/api/cards').set(bearer(demo))
     expect(todas.status).toBe(200)
-    expect(todas.body).toHaveLength(15)
-    const busqueda = await request(app).get('/api/cards?search=lucas').set(bearer(demo))
-    expect(busqueda.body).toHaveLength(1)
-    expect(busqueda.body[0]).toMatchObject({ player_name: 'Lucas Benítez', stats: { pace: 88 }, rarity: { name: 'Leyenda' } })
+    expect(todas.body).toHaveLength(await contar('SELECT COUNT(*)::int AS n FROM cards'))
+    const { rows: [carta] } = await pool.query(
+      'SELECT c.*, r.name AS rarity_name FROM cards c JOIN rarities r ON r.id = c.rarity_id ORDER BY c.id LIMIT 1',
+    )
+    const busqueda = await request(app).get(`/api/cards?search=${encodeURIComponent(carta.player_name)}`).set(bearer(demo))
+    const encontrada = busqueda.body.find((c) => c.id === carta.id)
+    expect(encontrada).toMatchObject({
+      player_name: carta.player_name,
+      rarity: { name: carta.rarity_name },
+      stats: { pace: carta.pace, shooting: carta.shooting, passing: carta.passing, dribbling: carta.dribbling, defending: carta.defending, physical: carta.physical },
+    })
   })
 })

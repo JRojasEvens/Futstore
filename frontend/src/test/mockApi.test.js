@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { buildSeed } from '../mocks/data.js'
 import { mockApi, mockConfig, resetMockDb } from '../services/mockApi.js'
 import { clearSession, saveSession } from '../services/session.js'
+import { RARITIES } from '../utils/constants.js'
+
+// Lo esperado se calcula desde los datos de ejemplo, no desde nombres fijos de jugadores
+const SEED = buildSeed()
+const cartaDe = (postId) => SEED.cards.find((c) => c.id === SEED.posts.find((p) => p.id === postId).card_id)
+const disponibles = SEED.posts.filter((p) => p.status === 'available')
 
 const asUser = (id, username) => saveSession({ token: `mock-token-${id}`, user: { id, username } })
 const rejects = async (promise) => promise.then(() => null, (e) => e.response)
@@ -36,9 +43,11 @@ describe('API simulada (contrato del Hito 1)', () => {
 
   it('GET /posts filtra, ordena y pagina', async () => {
     asUser(1, 'demo')
-    const iconos = await mockApi.getPosts({ rarity: 5 })
-    expect(iconos.total).toBe(2)
-    expect(iconos.results.every((p) => p.card.rarity.name === 'Icono')).toBe(true)
+    const rareza = cartaDe(1).rarity_id
+    const esperados = disponibles.filter((p) => cartaDe(p.id).rarity_id === rareza).length
+    const filtradas = await mockApi.getPosts({ rarity: rareza })
+    expect(filtradas.total).toBe(esperados)
+    expect(filtradas.results.every((p) => p.card.rarity.name === RARITIES.find((r) => r.id === rareza).name)).toBe(true)
 
     const caras = await mockApi.getPosts({ sort: 'price_desc' })
     const precios = caras.results.map((p) => p.price)
@@ -55,15 +64,15 @@ describe('API simulada (contrato del Hito 1)', () => {
 
   it('GET /posts/featured es público', async () => {
     const featured = await mockApi.getFeaturedPosts()
-    expect(featured).toHaveLength(8)
-    expect(featured[0].card.overall).toBeGreaterThanOrEqual(featured[7].card.overall)
+    expect(featured).toHaveLength(Math.min(8, disponibles.length))
+    expect(featured[0].card.overall).toBeGreaterThanOrEqual(featured[featured.length - 1].card.overall)
   })
 
   it('detalle devuelve estadísticas y vendedor; 404 si no existe', async () => {
     asUser(1, 'demo')
     const post = await mockApi.getPostById(1)
     expect(post.card.stats).toHaveProperty('pace')
-    expect(post.seller.username).toBe('karla_fut')
+    expect(post.seller.username).toBe(SEED.users.find((u) => u.id === SEED.posts[0].seller_id).username)
     expect((await rejects(mockApi.getPostById(999))).status).toBe(404)
   })
 

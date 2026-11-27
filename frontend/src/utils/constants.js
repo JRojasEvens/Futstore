@@ -1,10 +1,11 @@
-// Rarezas del catálogo (coinciden con la tabla `rarities` del Hito 1)
+// Rarezas del catálogo (coinciden con la tabla `rarities` del Hito 1).
+// El diseño es en escala de grises: mientras más rara la carta, más clara.
 export const RARITIES = [
-  { id: 1, name: 'Común', color: '#8a9a94' },
-  { id: 2, name: 'Rara', color: '#2f7fc4' },
-  { id: 3, name: 'Épica', color: '#8a4fd0' },
-  { id: 4, name: 'Leyenda', color: '#d99a0b' },
-  { id: 5, name: 'Icono', color: '#12a88a' },
+  { id: 1, name: 'Común', color: '#3b3b3b' },
+  { id: 2, name: 'Rara', color: '#6f6f6f' },
+  { id: 3, name: 'Épica', color: '#9d9d9d' },
+  { id: 4, name: 'Leyenda', color: '#cbcbcb' },
+  { id: 5, name: 'Icono', color: '#f3f3f3' },
 ]
 
 export const POSITIONS = ['POR', 'DFC', 'LTD', 'LTI', 'MCD', 'MC', 'MCO', 'ED', 'EI', 'DC']

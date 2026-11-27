@@ -4,7 +4,8 @@ import { clearSession, getSession } from './session.js'
 export const UNAUTHORIZED_EVENT = 'futstore:unauthorized'
 
 export const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api',
+  // Sin barra final: VITE_API_URL=https://mi-api.onrender.com/api
+  baseURL: (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\/+$/, ''),
   headers: { 'Content-Type': 'application/json' },
 })
 

@@ -5,7 +5,7 @@ import Loader from '../components/Loader.jsx'
 import PlayerCard from '../components/PlayerCard.jsx'
 import useUser from '../hooks/useUser.js'
 import useFetch from '../hooks/useFetch.js'
-import { api } from '../services/index.js'
+import { api, isMockMode } from '../services/index.js'
 import { RARITIES } from '../utils/constants.js'
 
 export default function Home() {
@@ -43,7 +43,9 @@ export default function Home() {
           <h2 className="h4 mb-0">Cartas destacadas</h2>
           <Link to="/tienda">Ver todas</Link>
         </div>
-        {loading && <Loader />}
+        {loading && (
+          <Loader label={isMockMode ? 'Cargando…' : 'Conectando con el servidor… la primera carga puede tardar hasta un minuto.'} />
+        )}
         {error && <EmptyState title="No pudimos cargar las cartas" text="Intenta recargar la página en unos segundos." />}
         {!loading && !error && (
           <div className="featured-row">

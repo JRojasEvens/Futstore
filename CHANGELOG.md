@@ -2,6 +2,20 @@
 
 Cada hito se publica con un commit `Hito N: …` y una etiqueta de git `hito-N`.
 
+## Hito 4 · Integración y despliegue
+
+- `render.yaml`: configuración para publicar la API en Render, con la base de datos PostgreSQL en Neon.
+- Backend: `AUTO_SETUP_DB` prepara una base vacía al primer arranque sin tocar datos existentes; `npm run db:setup` ya no pisa una base con usuarios.
+- Backend: la conexión con SSL funciona con las URLs que entregan Neon y otros proveedores.
+- Backend: nuevos comandos `npm run db:check` (qué hay guardado en la base) y `npm run smoke` (prueba toda la integración contra la API publicada).
+- Frontend: el pie de página indica si usa datos de demostración o la API real; aviso de carga para el primer acceso a un servidor dormido; la URL de la API tolera una barra final; regla de rutas para Netlify.
+- Nueva guía paso a paso con lista de comprobación: `docs/06-despliegue`.
+- Rediseño visual: fondo negro, logo morado y el resto en blanco y escala de grises. Las tarjetas se aclaran según su rareza. Tipografías incluidas en el proyecto (ya no se cargan desde Google) y capturas en el README.
+- Los datos de ejemplo quedan en un único archivo (`frontend/src/mocks/data.js`); `npm run db:generate` regenera `backend/script.sql` a partir de él (nuevo `backend/schema.sql` con las tablas).
+- Las pruebas del backend y del frontend calculan lo esperado desde los propios datos, así no dependen de nombres concretos de jugadores.
+- Corrección: el proyecto quedaba con un error de compilación por una importación duplicada en `PlayerCard`; ya compila y pasa todas las pruebas.
+- Verificado en local: la interfaz completa contra la API real y PostgreSQL (registro, favoritos y publicaciones quedan guardados).
+
 ## Hito 3 · Desarrollo Backend
 
 - Nueva carpeta `backend/`: API REST con Node.js, Express 5 y PostgreSQL (paquete `pg`).

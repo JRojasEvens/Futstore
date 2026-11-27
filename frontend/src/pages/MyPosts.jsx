@@ -35,7 +35,7 @@ export default function MyPosts() {
         renderActions={(post) => (
           <>
             <Button variant="link" size="sm" onClick={() => setEditing(post)}>Editar</Button>
-            <Button variant="link" size="sm" className="text-danger" onClick={() => remove(post)}>Eliminar</Button>
+            <Button variant="link" size="sm" onClick={() => remove(post)}>Eliminar</Button>
           </>
         )}
       />

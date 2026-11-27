@@ -22,7 +22,7 @@ export default function AppNavbar() {
       <Container>
         <Navbar.Brand as={Link} to="/" className="d-flex align-items-center gap-2">
           <Logo />
-          <span>FutStore</span>
+          <span className="brand-text">FutStore</span>
         </Navbar.Brand>
         <Navbar.Toggle aria-controls="main-nav" />
         <Navbar.Collapse id="main-nav">

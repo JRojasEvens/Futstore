@@ -21,15 +21,8 @@ export function ToastProvider({ children }) {
       {children}
       <ToastContainer position="bottom-end" className="p-3 position-fixed" style={{ zIndex: 1100 }}>
         {toasts.map((t) => (
-          <Toast
-            key={t.id}
-            bg={t.variant}
-            onClose={() => dismiss(t.id)}
-            delay={3000}
-            autohide
-            role="status"
-          >
-            <Toast.Body className={t.variant === 'warning' ? 'text-dark' : 'text-white'}>{t.message}</Toast.Body>
+          <Toast key={t.id} onClose={() => dismiss(t.id)} delay={3000} autohide role="status" className={`toast-${t.variant}`}>
+            <Toast.Body>{t.message}</Toast.Body>
           </Toast>
         ))}
       </ToastContainer>

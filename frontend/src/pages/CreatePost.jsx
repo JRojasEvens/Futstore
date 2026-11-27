@@ -49,7 +49,7 @@ export default function CreatePost() {
     image_url: form.image_url,
     card: selected
       ? { player_name: selected.player_name, position: selected.position, overall: selected.overall, rarity: selected.rarity }
-      : { player_name: 'Elige una carta', position: '—', overall: '—', rarity: { name: 'Sin rareza', color: '#8a9a94' } },
+      : { player_name: 'Elige una carta', position: '—', overall: '—', rarity: { name: 'Sin rareza', color: '#6f6f6f' } },
     seller: { username: user.username },
   }
 

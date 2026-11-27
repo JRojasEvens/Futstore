@@ -44,8 +44,11 @@ La API queda en **http://localhost:3000/api**. Comprueba que funciona abriendo h
 |---------|----------|
 | `npm run dev` | Servidor con recarga automática (nodemon) |
 | `npm start` | Servidor para producción |
-| `npm run db:setup` | Crea las tablas y carga los datos de ejemplo |
-| `npm test` | Ejecuta las 65 pruebas con Jest y Supertest |
+| `npm run db:setup` | Crea las tablas y carga los datos de ejemplo. Se niega a correr si la base ya tiene usuarios; con `-- --force` la reinicia |
+| `npm run db:generate` | Regenera `script.sql` (tablas de `schema.sql` + datos de `frontend/src/mocks/data.js`) |
+| `npm run db:check` | Muestra cuántas filas hay en cada tabla y los últimos registros (útil para confirmar la base online) |
+| `npm run smoke -- <api> [<frontend>]` | Prueba todas las funciones contra una API ya publicada y verifica la persistencia |
+| `npm test` | Ejecuta las 66 pruebas con Jest y Supertest |
 
 ### Variables de entorno
 
@@ -56,6 +59,7 @@ Definidas en `.env.example`.
 | `PORT` | Puerto del servidor (por defecto `3000`) |
 | `DATABASE_URL` | Cadena de conexión a PostgreSQL |
 | `DB_SSL` | `true` si el proveedor exige SSL (Neon, Supabase, Render) |
+| `AUTO_SETUP_DB` | `true`: al iniciar, si la base no tiene tablas las crea con los datos de ejemplo (nunca toca una base que ya tiene tablas). Pensado para producción |
 | `JWT_SECRET` | Clave para firmar los tokens. **Obligatoria** y secreta |
 | `JWT_EXPIRES_IN` | Duración del token (por defecto `1d`) |
 | `CORS_ORIGIN` | Orígenes permitidos separados por coma. Vacío = cualquiera |
@@ -63,7 +67,7 @@ Definidas en `.env.example`.
 
 ### Datos de ejemplo
 
-Cuentas (contraseña de todas: `12345678`): `demo@futstore.cl`, `karla@futstore.cl` y `tito@futstore.cl`. Incluye 15 cartas de jugadores ficticios y 15 publicaciones.
+Se generan desde `frontend/src/mocks/data.js` con `npm run db:generate`, para que la base y el modo demostración del frontend tengan siempre los mismos datos. Cuentas (contraseña de todas: `12345678`): `demo@futstore.cl`, `karla@futstore.cl` y `tito@futstore.cl`. Incluye 15 cartas de jugadores ficticios y 15 publicaciones.
 
 ## Pruebas
 
@@ -128,7 +132,7 @@ Todos los errores responden con el formato `{ "error": "mensaje" }`.
 | 3 | Autenticación y autorización con JWT | 2 | `routes/auth.js` firma el token en el login; `verificarToken` lo valida; en `routes/posts.js` solo el vendedor puede editar o eliminar (403) |
 | 4 | CORS | 1 | `app.js` |
 | 5 | Middlewares que validan credenciales y token | 2 | `middlewares.js`: `verificarToken`, `verificarCredenciales`, `validarRegistro`, `validarNuevaPublicacion` y otros |
-| 6 | Pruebas de al menos 4 rutas con códigos de estado | 1 | `tests/api.test.js` (65 pruebas) |
+| 6 | Pruebas de al menos 4 rutas con códigos de estado | 1 | `tests/api.test.js` (66 pruebas) |
 
 ## Seguridad
 
@@ -151,7 +155,8 @@ backend/
 ├── routes/         auth, users, cards, posts y favorites
 ├── scripts/        setup-db.js (carga script.sql)
 ├── tests/          pruebas con Jest y Supertest
-├── script.sql      tablas y datos de ejemplo
+├── schema.sql      tablas (parte fija)
+├── script.sql      tablas y datos de ejemplo (generado con npm run db:generate)
 └── thunder-*.json  colección y entorno de Thunder Client
 ```
 
@@ -163,4 +168,4 @@ Diferencias con la estructura de ejemplo del enunciado:
 
 ## Despliegue
 
-Pasos para publicar la API con Render y una base de datos gratuita en Neon: ver la sección _Despliegue de la API_ del [README principal](../README.md).
+Pasos para publicar la API en Render con la base de datos en Neon, y para verificar la integración: [`docs/06-despliegue`](../docs/06-despliegue/README.md).

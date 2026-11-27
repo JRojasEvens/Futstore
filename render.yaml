@@ -1,0 +1,26 @@
+# Blueprint de Render: publica la API (carpeta backend/).
+# La base de datos PostgreSQL va en Neon (su plan gratuito es permanente; la base gratuita de
+# Render se borra a los 30 días). Render te pedirá el valor de DATABASE_URL al crear el servicio.
+services:
+  - type: web
+    name: futstore-api
+    runtime: node
+    region: virginia
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL # connection string de Neon
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: AUTO_SETUP_DB # si la base está vacía, crea las tablas y datos de ejemplo al iniciar
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN # URL del frontend en Vercel (varias separadas por coma)
+        value: https://futstore-two.vercel.app

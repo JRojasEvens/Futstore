@@ -2,7 +2,7 @@
 
 Aplicación cliente en **React** del marketplace de cartas virtuales. Sigue los bocetos, la navegación, las dependencias y el contrato de la API de la carpeta [`docs/`](../docs/).
 
-Instalación, enlace al deploy y despliegue en Vercel: ver el [README principal](../README.md).
+Instalación, enlace al deploy y despliegue: ver el [README principal](../README.md) y la [guía de despliegue](../docs/06-despliegue/README.md).
 
 ## Cómo ejecutarlo
 
@@ -72,6 +72,16 @@ La app también funciona sin servidor con datos locales (jugadores ficticios) qu
 | `UserContext` | Sesión (`token` y `user`), `login`, `register`, `logout`, `updateProfile`. Se restaura desde `localStorage` y se cierra sola si la API responde 401 |
 | `MarketContext` | Favoritos del usuario. Mantiene sincronizado el corazón en tienda, detalle y perfil |
 | `ToastContext` | Avisos globales ("Publicación creada", "Guardada en favoritos") |
+
+## Diseño visual
+
+- Tema oscuro de Bootstrap (`data-bs-theme="dark"`) con la paleta en `src/index.css`: negro, escala de grises y un único color, el morado del logo (`#a855f7`).
+- Los colores de cada tarjeta se calculan en `src/utils/cardTheme.js` a partir de su rareza (más rara = más clara), sin depender de funciones CSS recientes.
+- Las tipografías (Barlow y Barlow Condensed) se instalan con `@fontsource`, así funcionan sin conexión.
+
+## Variables para producción
+
+En Vercel (o Netlify) se definen `VITE_USE_MOCK=false` y `VITE_API_URL=https://TU-API.onrender.com/api`. Se aplican al **compilar**, así que después de cambiarlas hay que volver a desplegar. El pie de la página indica el modo en uso: "Modo demostración (datos locales)" o "Conectado a la API".
 
 ## Preparado para el contrato de la API
 
