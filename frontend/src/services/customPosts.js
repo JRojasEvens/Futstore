@@ -39,6 +39,7 @@ export function ensureSafePost(post) {
   const rarity = normalizeRarity(cardData.rarity ?? post.rarity ?? post.rareza)
   const imageUrl = post.image_url || post.imagen || post.image || cardData.image_url || ''
   const price = Number(post.price ?? post.precio ?? 0) || 0
+  const sellerObj = post.seller && typeof post.seller === 'object' ? post.seller : {}
 
   return {
     ...post,
@@ -47,7 +48,11 @@ export function ensureSafePost(post) {
     price,
     image_url: imageUrl,
     status: post.status || 'available',
-    seller: post.seller || { username: 'Tú' },
+    seller: {
+      id: sellerObj.id ?? 'local-user',
+      username: sellerObj.username || sellerObj.name || 'Tú',
+      picture: sellerObj.picture || sellerObj.avatar || ''
+    },
     card: {
       ...cardData,
       player_name: playerName,
@@ -79,6 +84,7 @@ export function buildCustomPostObject(data) {
     rareza: data.rareza,
     imagen: data.imagen,
     precio: data.precio,
+    description: data.description || data.descripcion || '',
     status: data.status || 'available'
   })
 }
@@ -88,6 +94,44 @@ export function createCustomPost(data) {
   const newPost = buildCustomPostObject(data)
   localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify([newPost, ...posts]))
   return newPost
+}
+
+export function deleteCustomPost(postId) {
+  const posts = getCustomPosts()
+  const filtered = posts.filter((p) => String(p.id) !== String(postId))
+  localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify(filtered))
+  return filtered
+}
+
+export function getCustomPostById(postId) {
+  const found = getCustomPosts().find((p) => String(p.id) === String(postId))
+  if (!found) return null
+
+  const baseStat = Number(found.card?.overall ?? 75)
+  const clampStat = (n) => Math.max(40, Math.min(99, n))
+
+  return {
+    ...found,
+    description: found.description || 'Carta personalizada creada en FutStore.',
+    seller: {
+      id: found.seller?.id ?? 'local-user',
+      username: found.seller?.username ?? 'Tú',
+      picture: found.seller?.picture ?? ''
+    },
+    card: {
+      ...found.card,
+      club: found.card?.club || 'Personalizado',
+      nation: found.card?.nation || '—',
+      stats: found.card?.stats || {
+        pac: clampStat(baseStat),
+        sho: clampStat(baseStat - 2),
+        pas: clampStat(baseStat - 3),
+        dri: clampStat(baseStat),
+        def: clampStat(baseStat - 20),
+        phy: clampStat(baseStat - 5)
+      }
+    }
+  }
 }
 
 function getPostRating(post) {

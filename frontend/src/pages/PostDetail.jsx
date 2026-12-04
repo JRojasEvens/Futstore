@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Badge, Col, Container, Row } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
 import EmptyState from '../components/EmptyState.jsx'
@@ -10,26 +11,41 @@ import StatBar from '../components/StatBar.jsx'
 import useUser from '../hooks/useUser.js'
 import useFetch from '../hooks/useFetch.js'
 import { api, getErrorMessage } from '../services/index.js'
+import { getCustomPostById } from '../services/customPosts.js'
 import { POST_STATUS, STAT_LABELS, formatPrice } from '../utils/constants.js'
 
 export default function PostDetail() {
   const { id } = useParams()
   const { user } = useUser()
-  const { data: post, loading, error } = useFetch(() => api.getPostById(id), [id])
+  const customPost = useMemo(() => getCustomPostById(id), [id])
 
-  if (loading) return <Container className="py-4"><Loader label="Cargando publicación…" /></Container>
-  if (error) {
+  const { data: apiPost, loading, error } = useFetch(
+    () => (customPost ? Promise.resolve(customPost) : api.getPostById(id)),
+    [id, customPost]
+  )
+
+  const post = customPost || apiPost
+
+  if (loading && !post) return <Container className="py-4"><Loader label="Cargando publicación…" /></Container>
+  if (error && !post) {
     return (
       <Container className="py-5">
-        <EmptyState title={error.response?.status === 404 ? 'Publicación no encontrada' : 'No pudimos cargar la publicación'} text={getErrorMessage(error)}>
+        <EmptyState
+          title={error.response?.status === 404 ? 'Publicación no encontrada' : 'No pudimos cargar la publicación'}
+          text={getErrorMessage(error)}
+        >
           <Link to="/tienda">Volver a la tienda</Link>
         </EmptyState>
       </Container>
     )
   }
 
-  const { card, seller } = post
-  const isOwner = user?.id === seller.id
+  if (!post) return null
+
+  const card = post.card || {}
+  const seller = post.seller || { id: 'local-user', username: 'Tú', picture: '' }
+  const stats = card.stats || {}
+  const isOwner = Boolean(user?.id && seller?.id && String(user.id) === String(seller.id)) || Boolean(post.isCustom)
   const status = POST_STATUS.find((s) => s.value === post.status)
 
   return (
@@ -48,7 +64,9 @@ export default function PostDetail() {
             <div className="d-flex flex-wrap justify-content-between gap-2 align-items-start">
               <div>
                 <h1 className="h3 mb-1">{post.title}</h1>
-                <p className="text-secondary mb-2">{[card.rarity.name, card.position, card.club, card.nation].join(' · ')}</p>
+                <p className="text-secondary mb-2">
+                  {[card.rarity?.name, card.position, card.club, card.nation].filter(Boolean).join(' · ')}
+                </p>
               </div>
               {post.status !== 'available' && <Badge bg="secondary">{status?.label}</Badge>}
             </div>
@@ -61,7 +79,7 @@ export default function PostDetail() {
             <h2 className="h6">Estadísticas</h2>
             <div className="stats-grid mb-4">
               {STAT_LABELS.map((s) => (
-                <StatBar key={s.key} short={s.short} label={s.label} value={card.stats[s.key]} />
+                <StatBar key={s.key} short={s.short} label={s.label} value={stats[s.key] ?? card.overall ?? 75} />
               ))}
             </div>
 
