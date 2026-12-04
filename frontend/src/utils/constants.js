@@ -1,11 +1,10 @@
-// Rarezas del catálogo (coinciden con la tabla `rarities` del Hito 1).
-// El diseño es en escala de grises: mientras más rara la carta, más clara.
+// Rarezas del catálogo: Común (gris), Rara (azul), Épica (morado) y Leyenda (naranja).
+// "Icono" se unifica con "Leyenda".
 export const RARITIES = [
-  { id: 1, name: 'Común', color: '#3b3b3b' },
-  { id: 2, name: 'Rara', color: '#6f6f6f' },
-  { id: 3, name: 'Épica', color: '#9d9d9d' },
-  { id: 4, name: 'Leyenda', color: '#cbcbcb' },
-  { id: 5, name: 'Icono', color: '#f3f3f3' },
+  { id: 1, name: 'Común', color: '#8b929e' },
+  { id: 2, name: 'Rara', color: '#3b82f6' },
+  { id: 3, name: 'Épica', color: '#a855f7' },
+  { id: 4, name: 'Leyenda', color: '#f97316' },
 ]
 
 export const POSITIONS = ['POR', 'DFC', 'LTD', 'LTI', 'MCD', 'MC', 'MCO', 'ED', 'EI', 'DC']

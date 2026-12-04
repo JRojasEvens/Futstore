@@ -1,8 +1,11 @@
-/* FutStore · tema oscuro en escala de grises.
-   El único color de toda la interfaz es el morado del logo. */
+/* FutStore · tema oscuro con colores por rareza */
 
 :root {
   --purple: #a855f7;
+  --rarity-comun: #8b929e;
+  --rarity-rara: #3b82f6;
+  --rarity-epica: #a855f7;
+  --rarity-leyenda: #f97316;
   --g-950: #050505;
   --g-900: #0b0b0b;
   --g-850: #111;
@@ -101,7 +104,7 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .form-control:disabled, .form-select:disabled { background-color: var(--g-850); color: var(--g-400); }
 .form-text { color: var(--g-300); }
 
-/* ---------- Avisos, ventanas, paginación y pestañas (todo en grises) ---------- */
+/* ---------- Avisos, ventanas, paginación y pestañas ---------- */
 .alert, .alert-danger, .alert-success, .alert-warning, .alert-info {
   --bs-alert-bg: var(--g-800);
   --bs-alert-color: #fff;
@@ -144,14 +147,14 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   border-radius: 14px;
   overflow: hidden;
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid var(--card-base, rgba(255, 255, 255, 0.25));
   background:
     radial-gradient(120% 70% at 50% 0%, var(--card-brillo) 0%, rgba(0, 0, 0, 0) 62%),
     linear-gradient(170deg, var(--card-base), var(--card-fondo));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
-.player-card:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.5); }
+.player-card:hover { transform: translateY(-3px); border-color: var(--card-brillo, #fff); }
 .player-card--light { color: #0a0a0a; }
 .player-card__body { display: flex; flex-direction: column; align-items: center; padding: 0.75rem 0.75rem 0.5rem; color: inherit; text-decoration: none; flex: 1; }
 .player-card__body:hover { color: inherit; }
@@ -170,8 +173,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .player-card--light .player-avatar { color: #000; }
 .player-card__name { font-size: 1.1rem; text-align: center; margin: 0.25rem 0 0.15rem; border-top: 1px solid rgba(255, 255, 255, 0.35); padding-top: 0.4rem; align-self: stretch; color: inherit; }
 .player-card--light .player-card__name { border-top-color: rgba(0, 0, 0, 0.3); }
-.player-card__rarity { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; opacity: 0.85; padding-bottom: 0.25rem; }
-.player-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: rgba(0, 0, 0, 0.8); color: #fff; }
+.player-card__rarity {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--card-brillo, #fff);
+  padding-bottom: 0.25rem;
+}
+.player-card__footer { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; background: rgba(0, 0, 0, 0.82); color: #fff; }
 .player-card__seller { display: block; font-size: 0.72rem; color: var(--g-200); }
 .player-card__status { position: absolute; top: 8px; right: 8px; background: rgba(0, 0, 0, 0.75); color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 99px; z-index: 1; }
 .player-card--lg .player-card__ovr { font-size: 3rem; }
@@ -207,9 +217,31 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
   .hero__cards { display: block; }
 }
 .featured-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
-.rarity-chip { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; border-radius: 99px; background: var(--g-850); border: 1px solid var(--g-600); color: #fff; text-decoration: none; font-weight: 500; }
-.rarity-chip::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--rarity); border: 1px solid rgba(255, 255, 255, 0.35); }
-.rarity-chip:hover { border-color: #fff; color: #fff; }
+.rarity-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 99px;
+  background: var(--g-850);
+  border: 1px solid var(--rarity, var(--g-600));
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+.rarity-chip::before {
+  content: '';
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--rarity, var(--rarity-comun));
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.rarity-chip:hover {
+  border-color: #fff;
+  color: #fff;
+  background: var(--g-800);
+}
 
 /* ---------- Paneles ---------- */
 .filter-panel, .form-panel, .detail-panel, .profile-header { background: var(--g-850); border: 1px solid var(--g-600); border-radius: 12px; padding: 1.25rem; }
