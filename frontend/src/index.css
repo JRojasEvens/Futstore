@@ -158,7 +158,15 @@ h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
 .player-card__top { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
 .player-card__ovr { font-family: 'Barlow Condensed', sans-serif; font-size: 2.2rem; font-weight: 700; }
 .player-card__pos { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; opacity: 0.85; }
-.player-avatar { width: 62%; max-width: 120px; height: auto; object-fit: cover; margin: -1.6rem 0 0.25rem; color: #fff; }
+.player-avatar {
+  width: 62%;
+  max-width: 120px;
+  max-height: 120px;
+  height: auto;
+  object-fit: contain;
+  margin: -1rem 0 0.25rem;
+  color: #fff;
+}
 .player-card--light .player-avatar { color: #000; }
 .player-card__name { font-size: 1.1rem; text-align: center; margin: 0.25rem 0 0.15rem; border-top: 1px solid rgba(255, 255, 255, 0.35); padding-top: 0.4rem; align-self: stretch; color: inherit; }
 .player-card--light .player-card__name { border-top-color: rgba(0, 0, 0, 0.3); }

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Alert, Button, Card, Col, Container, Form, Row } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
-import { createCustomPost } from '../services/customPosts.js'
+import PlayerCard from '../components/PlayerCard.jsx'
+import { buildCustomPostObject, createCustomPost } from '../services/customPosts.js'
 
 const POSICIONES = ['POR', 'DFC', 'LI', 'LD', 'MCD', 'MC', 'MCO', 'EI', 'ED', 'DC']
 const RAREZAS = ['Bronce', 'Plata', 'Oro Común', 'Oro Único', 'Especial', 'Ícono']
@@ -19,6 +20,20 @@ export default function CreatePost() {
   const [error, setError] = useState('')
 
   const previewImg = imagen || imagenUrl
+
+  const previewPost = useMemo(
+    () =>
+      buildCustomPostObject({
+        id: 'preview',
+        nombre: nombre.trim() || 'Nombre del jugador',
+        media,
+        posicion,
+        rareza,
+        imagen: previewImg.trim(),
+        precio
+      }),
+    [nombre, media, posicion, rareza, previewImg, precio]
+  )
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
@@ -186,44 +201,9 @@ export default function CreatePost() {
 
         <Col lg={5}>
           <Card bg="dark" text="light" className="border-secondary">
-            <Card.Body className="p-4 text-center">
+            <Card.Body className="p-4 d-flex flex-column align-items-center">
               <h2 className="h5 mb-3">Vista previa</h2>
-              <div
-                className="mx-auto p-3 rounded-3 border border-warning bg-black"
-                style={{ maxWidth: '260px' }}
-              >
-                <div className="d-flex justify-content-between align-items-start mb-2">
-                  <div className="text-start lh-1">
-                    <div className="fs-3 fw-bold">{media || '--'}</div>
-                    <div className="fw-semibold text-warning">{posicion}</div>
-                  </div>
-                  <span className="badge text-bg-secondary">{rareza}</span>
-                </div>
-
-                <div
-                  className="d-flex align-items-center justify-content-center rounded-2 overflow-hidden bg-dark mb-3"
-                  style={{ height: '165px' }}
-                >
-                  {previewImg ? (
-                    <img
-                      src={previewImg}
-                      alt={nombre || 'Vista previa'}
-                      className="w-100 h-100 object-fit-cover"
-                    />
-                  ) : (
-                    <span className="text-secondary small px-2">Sin imagen</span>
-                  )}
-                </div>
-
-                <div className="fw-bold fs-5 text-truncate">
-                  {nombre.trim() || 'Nombre del jugador'}
-                </div>
-                {precio !== '' && (
-                  <div className="text-success small mt-1">
-                    ${Number(precio).toLocaleString()}
-                  </div>
-                )}
-              </div>
+              <PlayerCard post={previewPost} preview size="md" />
             </Card.Body>
           </Card>
         </Col>

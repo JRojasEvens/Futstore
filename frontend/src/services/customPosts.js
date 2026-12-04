@@ -1,5 +1,31 @@
 const CUSTOM_POSTS_KEY = 'futstore_custom_posts'
 
+const RARITY_MAP = {
+  Bronce: { name: 'Bronce', slug: 'bronze' },
+  Plata: { name: 'Plata', slug: 'silver' },
+  'Oro Común': { name: 'Oro Común', slug: 'gold_common' },
+  'Oro Único': { name: 'Oro Único', slug: 'gold_rare' },
+  Especial: { name: 'Especial', slug: 'special' },
+  Ícono: { name: 'Ícono', slug: 'icon' }
+}
+
+export function normalizeRarity(rareza) {
+  if (rareza && typeof rareza === 'object') {
+    return {
+      name: rareza.name || rareza.label || 'Oro Único',
+      slug: rareza.slug || 'gold_rare'
+    }
+  }
+  if (typeof rareza === 'string' && RARITY_MAP[rareza]) {
+    return RARITY_MAP[rareza]
+  }
+  const label = typeof rareza === 'string' && rareza.trim() ? rareza.trim() : 'Oro Único'
+  return {
+    name: label,
+    slug: label.toLowerCase().replace(/\s+/g, '_')
+  }
+}
+
 export function getCustomPosts() {
   try {
     const raw = localStorage.getItem(CUSTOM_POSTS_KEY)
@@ -10,64 +36,90 @@ export function getCustomPosts() {
   }
 }
 
-export function createCustomPost({ nombre, media, posicion, rareza, imagen, precio }) {
-  const posts = getCustomPosts()
+export function buildCustomPostObject({ id, nombre, media, posicion, rareza, imagen, precio, status = 'available' }) {
+  const cleanName = (nombre || '').trim() || 'Jugador sin nombre'
   const numericRating = Number(media) || 80
-  const numericPrice = precio === '' || precio == null ? 0 : Number(precio)
+  const numericPrice = precio === '' || precio == null ? 0 : Number(precio) || 0
+  const rarityObj = normalizeRarity(rareza)
 
-  const newPost = {
-    id: `custom-${Date.now()}`,
+  return {
+    id: id || `custom-${Date.now()}`,
     isCustom: true,
-    // Campos habituales para carta / publicación
-    nombre: nombre.trim(),
-    title: nombre.trim(),
-    playerName: nombre.trim(),
-    media: numericRating,
-    rating: numericRating,
-    posicion,
-    position: posicion,
-    rareza,
-    rarity: rareza,
-    imagen,
-    image: imagen,
-    precio: numericPrice,
+    title: `${cleanName} (${posicion})`,
     price: numericPrice,
+    image_url: imagen || '',
+    status,
+    seller: { username: 'Tú' },
+    card: {
+      player_name: cleanName,
+      overall: numericRating,
+      position: posicion || 'DC',
+      rarity: rarityObj
+    },
+    // Alias por si algún filtro o vista los consulta directamente
+    nombre: cleanName,
+    media: numericRating,
+    posicion: posicion || 'DC',
+    rareza: rarityObj.name,
+    imagen: imagen || '',
+    precio: numericPrice,
     createdAt: new Date().toISOString()
   }
+}
 
+export function createCustomPost(data) {
+  const posts = getCustomPosts()
+  const newPost = buildCustomPostObject(data)
   localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify([newPost, ...posts]))
   return newPost
+}
+
+function getPostRating(post) {
+  return Number(post.card?.overall ?? post.media ?? post.rating ?? 0)
+}
+
+function getPostPrice(post) {
+  return Number(post.price ?? post.precio ?? 0)
+}
+
+function getPostPosition(post) {
+  return post.card?.position ?? post.posicion ?? post.position ?? ''
+}
+
+function getPostRarityName(post) {
+  return post.card?.rarity?.name ?? post.rareza ?? post.rarity ?? ''
 }
 
 function matchesFilters(post, filters = {}) {
   const search = (filters.search || filters.q || '').trim().toLowerCase()
   if (search) {
-    const haystack = `${post.nombre ?? ''} ${post.title ?? ''} ${post.posicion ?? ''} ${post.rareza ?? ''}`.toLowerCase()
+    const playerName = post.card?.player_name ?? post.nombre ?? post.title ?? ''
+    const haystack = `${playerName} ${post.title ?? ''} ${getPostPosition(post)} ${getPostRarityName(post)}`.toLowerCase()
     if (!haystack.includes(search)) return false
   }
 
   if (filters.posicion && filters.posicion !== 'all') {
-    if ((post.posicion || post.position) !== filters.posicion) return false
+    if (getPostPosition(post) !== filters.posicion) return false
   }
 
   if (filters.rareza && filters.rareza !== 'all') {
-    if ((post.rareza || post.rarity) !== filters.rareza) return false
+    if (getPostRarityName(post) !== filters.rareza) return false
   }
 
   if (filters.minMedia !== undefined && filters.minMedia !== '') {
-    if (Number(post.media ?? post.rating ?? 0) < Number(filters.minMedia)) return false
+    if (getPostRating(post) < Number(filters.minMedia)) return false
   }
 
   if (filters.maxMedia !== undefined && filters.maxMedia !== '') {
-    if (Number(post.media ?? post.rating ?? 0) > Number(filters.maxMedia)) return false
+    if (getPostRating(post) > Number(filters.maxMedia)) return false
   }
 
   if (filters.minPrice !== undefined && filters.minPrice !== '') {
-    if (Number(post.precio ?? post.price ?? 0) < Number(filters.minPrice)) return false
+    if (getPostPrice(post) < Number(filters.minPrice)) return false
   }
 
   if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
-    if (Number(post.precio ?? post.price ?? 0) > Number(filters.maxPrice)) return false
+    if (getPostPrice(post) > Number(filters.maxPrice)) return false
   }
 
   return true
@@ -78,16 +130,16 @@ function sortPosts(list, sort = '') {
   switch (sort) {
     case 'price_asc':
     case 'precio_asc':
-      return copy.sort((a, b) => Number(a.precio ?? a.price ?? 0) - Number(b.precio ?? b.price ?? 0))
+      return copy.sort((a, b) => getPostPrice(a) - getPostPrice(b))
     case 'price_desc':
     case 'precio_desc':
-      return copy.sort((a, b) => Number(b.precio ?? b.price ?? 0) - Number(a.precio ?? a.price ?? 0))
+      return copy.sort((a, b) => getPostPrice(b) - getPostPrice(a))
     case 'rating_desc':
     case 'media_desc':
-      return copy.sort((a, b) => Number(b.media ?? b.rating ?? 0) - Number(a.media ?? a.rating ?? 0))
+      return copy.sort((a, b) => getPostRating(b) - getPostRating(a))
     case 'rating_asc':
     case 'media_asc':
-      return copy.sort((a, b) => Number(a.media ?? a.rating ?? 0) - Number(b.media ?? b.rating ?? 0))
+      return copy.sort((a, b) => getPostRating(a) - getPostRating(b))
     default:
       return copy
   }
@@ -99,7 +151,6 @@ export function mergeStoreResponse(apiData, filters, page, limit, sort) {
   const matchingCustom = getCustomPosts().filter((post) => matchesFilters(post, filters))
   const apiResults = Array.isArray(apiData.results) ? apiData.results : []
 
-  // Evita duplicados si el backend ya devolvió el mismo id
   const customIds = new Set(matchingCustom.map((p) => String(p.id)))
   const combined = [...matchingCustom, ...apiResults.filter((p) => !customIds.has(String(p.id)))]
   const sorted = sortPosts(combined, sort)
