@@ -1,4 +1,3 @@
-JavaScript
 import { useMemo, useState } from 'react'
 import { Alert, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
