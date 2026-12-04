@@ -11,13 +11,15 @@ const RARITY_MAP = {
 
 export function normalizeRarity(rareza) {
   if (rareza && typeof rareza === 'object') {
+    const name = rareza.name || rareza.label || rareza.titulo || 'Oro Único'
     return {
-      name: rareza.name || rareza.label || 'Oro Único',
-      slug: rareza.slug || 'gold_rare'
+      ...rareza,
+      name,
+      slug: rareza.slug || RARITY_MAP[name]?.slug || name.toLowerCase().replace(/\s+/g, '_')
     }
   }
   if (typeof rareza === 'string' && RARITY_MAP[rareza]) {
-    return RARITY_MAP[rareza]
+    return { ...RARITY_MAP[rareza] }
   }
   const label = typeof rareza === 'string' && rareza.trim() ? rareza.trim() : 'Oro Único'
   return {
@@ -26,45 +28,59 @@ export function normalizeRarity(rareza) {
   }
 }
 
+export function ensureSafePost(post) {
+  if (!post || typeof post !== 'object') return null
+
+  const cardData = post.card && typeof post.card === 'object' ? post.card : {}
+  const playerName =
+    cardData.player_name || post.player_name || post.nombre || post.title || 'Jugador'
+  const overall = Number(cardData.overall ?? post.overall ?? post.media ?? post.rating ?? 80) || 80
+  const position = cardData.position || post.position || post.posicion || 'DC'
+  const rarity = normalizeRarity(cardData.rarity ?? post.rarity ?? post.rareza)
+  const imageUrl = post.image_url || post.imagen || post.image || cardData.image_url || ''
+  const price = Number(post.price ?? post.precio ?? 0) || 0
+
+  return {
+    ...post,
+    id: post.id ?? `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: post.title || `${playerName} (${position})`,
+    price,
+    image_url: imageUrl,
+    status: post.status || 'available',
+    seller: post.seller || { username: 'Tú' },
+    card: {
+      ...cardData,
+      player_name: playerName,
+      overall,
+      position,
+      rarity
+    }
+  }
+}
+
 export function getCustomPosts() {
   try {
     const raw = localStorage.getItem(CUSTOM_POSTS_KEY)
     const parsed = raw ? JSON.parse(raw) : []
-    return Array.isArray(parsed) ? parsed : []
+    if (!Array.isArray(parsed)) return []
+    return parsed.map(ensureSafePost).filter(Boolean)
   } catch {
     return []
   }
 }
 
-export function buildCustomPostObject({ id, nombre, media, posicion, rareza, imagen, precio, status = 'available' }) {
-  const cleanName = (nombre || '').trim() || 'Jugador sin nombre'
-  const numericRating = Number(media) || 80
-  const numericPrice = precio === '' || precio == null ? 0 : Number(precio) || 0
-  const rarityObj = normalizeRarity(rareza)
-
-  return {
-    id: id || `custom-${Date.now()}`,
+export function buildCustomPostObject(data) {
+  return ensureSafePost({
+    id: data.id || `custom-${Date.now()}`,
     isCustom: true,
-    title: `${cleanName} (${posicion})`,
-    price: numericPrice,
-    image_url: imagen || '',
-    status,
-    seller: { username: 'Tú' },
-    card: {
-      player_name: cleanName,
-      overall: numericRating,
-      position: posicion || 'DC',
-      rarity: rarityObj
-    },
-    // Alias por si algún filtro o vista los consulta directamente
-    nombre: cleanName,
-    media: numericRating,
-    posicion: posicion || 'DC',
-    rareza: rarityObj.name,
-    imagen: imagen || '',
-    precio: numericPrice,
-    createdAt: new Date().toISOString()
-  }
+    nombre: data.nombre,
+    media: data.media,
+    posicion: data.posicion,
+    rareza: data.rareza,
+    imagen: data.imagen,
+    precio: data.precio,
+    status: data.status || 'available'
+  })
 }
 
 export function createCustomPost(data) {
@@ -149,7 +165,9 @@ export function mergeStoreResponse(apiData, filters, page, limit, sort) {
   if (!apiData) return null
 
   const matchingCustom = getCustomPosts().filter((post) => matchesFilters(post, filters))
-  const apiResults = Array.isArray(apiData.results) ? apiData.results : []
+  const apiResults = (Array.isArray(apiData.results) ? apiData.results : [])
+    .map(ensureSafePost)
+    .filter(Boolean)
 
   const customIds = new Set(matchingCustom.map((p) => String(p.id)))
   const combined = [...matchingCustom, ...apiResults.filter((p) => !customIds.has(String(p.id)))]

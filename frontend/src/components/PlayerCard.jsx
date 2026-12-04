@@ -7,12 +7,15 @@ import PlayerAvatar from './PlayerAvatar.jsx'
 // Tarjeta de una publicación. Se reutiliza en la portada, la tienda, el perfil
 // y la vista previa del formulario (preview = sin enlaces ni favorito).
 export default function PlayerCard({ post, preview = false, size = 'md' }) {
-  const { card, title, price, seller } = post
-  const tema = temaDeCarta(colorDeRareza(card.rarity))
-  const style = { '--card-brillo': tema.brillo, '--card-base': tema.base, '--card-fondo': tema.fondo }
-  const statusLabel = post.status && post.status !== 'available' ? POST_STATUS.find((s) => s.value === post.status)?.label : null
-
+  const card = post?.card || {}
+  const rarity = card.rarity && typeof card.rarity === 'object'
+    ? { name: card.rarity.name || 'Oro Único', ...card.rarity }
+    : { name: typeof card.rarity === 'string' && card.rarity ? card.rarity : 'Oro Único' }
+  const { title, price, seller } = post
+  const tema = temaDeCarta(colorDeRareza(rarity))
+  
   const body = (
+    
     <>
       <div className="player-card__top">
         <span className="player-card__ovr">{card.overall}</span>
@@ -20,7 +23,7 @@ export default function PlayerCard({ post, preview = false, size = 'md' }) {
       </div>
       <PlayerAvatar src={post.image_url} name={card.player_name} />
       <h3 className="player-card__name">{card.player_name}</h3>
-      <span className="player-card__rarity">{card.rarity.name}</span>
+  <span className="player-card__rarity">{rarity.name}</span>
     </>
   )
 

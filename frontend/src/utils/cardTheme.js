@@ -21,8 +21,11 @@ const luminancia = (hex) => {
 }
 
 // El color de una rareza sale de la lista del frontend, así el tema no depende de lo que guarde la base de datos
-export const colorDeRareza = (rareza) => RARITIES.find((r) => r.name === rareza?.name)?.color ?? rareza?.color ?? '#6f6f6f'
-
+export const colorDeRareza = (rareza) => {
+  const encontrado = rareza?.name ? RARITIES.find((r) => r.name === rareza.name)?.color : null
+  const candidato = encontrado ?? rareza?.color ?? '#6f6f6f'
+  return /^#[0-9a-fA-F]{6}$/.test(candidato) ? candidato : '#6f6f6f'
+}
 // Degradado de la tarjeta y si necesita texto oscuro (cartas claras) o claro (cartas oscuras)
 export const temaDeCarta = (hex) => {
   const clara = luminancia(hex) > 0.28
