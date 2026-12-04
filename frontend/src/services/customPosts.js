@@ -1,30 +1,13 @@
+import { normalizarRareza } from '../utils/cardTheme.js'
+
 const CUSTOM_POSTS_KEY = 'futstore_custom_posts'
 
-const RARITY_MAP = {
-  Bronce: { name: 'Bronce', slug: 'bronze' },
-  Plata: { name: 'Plata', slug: 'silver' },
-  'Oro Común': { name: 'Oro Común', slug: 'gold_common' },
-  'Oro Único': { name: 'Oro Único', slug: 'gold_rare' },
-  Especial: { name: 'Especial', slug: 'special' },
-  Ícono: { name: 'Ícono', slug: 'icon' }
-}
-
 export function normalizeRarity(rareza) {
-  if (rareza && typeof rareza === 'object') {
-    const name = rareza.name || rareza.label || rareza.titulo || 'Oro Único'
-    return {
-      ...rareza,
-      name,
-      slug: rareza.slug || RARITY_MAP[name]?.slug || name.toLowerCase().replace(/\s+/g, '_')
-    }
-  }
-  if (typeof rareza === 'string' && RARITY_MAP[rareza]) {
-    return { ...RARITY_MAP[rareza] }
-  }
-  const label = typeof rareza === 'string' && rareza.trim() ? rareza.trim() : 'Oro Único'
+  const norm = normalizarRareza(rareza)
   return {
-    name: label,
-    slug: label.toLowerCase().replace(/\s+/g, '_')
+    name: norm.name,
+    slug: norm.slug,
+    color: norm.color,
   }
 }
 
@@ -51,15 +34,15 @@ export function ensureSafePost(post) {
     seller: {
       id: sellerObj.id ?? 'local-user',
       username: sellerObj.username || sellerObj.name || 'Tú',
-      picture: sellerObj.picture || sellerObj.avatar || ''
+      picture: sellerObj.picture || sellerObj.avatar || '',
     },
     card: {
       ...cardData,
       player_name: playerName,
       overall,
       position,
-      rarity
-    }
+      rarity,
+    },
   }
 }
 
@@ -68,7 +51,9 @@ export function getCustomPosts() {
     const raw = localStorage.getItem(CUSTOM_POSTS_KEY)
     const parsed = raw ? JSON.parse(raw) : []
     if (!Array.isArray(parsed)) return []
-    return parsed.map(ensureSafePost).filter(Boolean)
+    const cleaned = parsed.map(ensureSafePost).filter(Boolean)
+    localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify(cleaned))
+    return cleaned
   } catch {
     return []
   }
@@ -85,20 +70,23 @@ export function buildCustomPostObject(data) {
     imagen: data.imagen,
     precio: data.precio,
     description: data.description || data.descripcion || '',
-    status: data.status || 'available'
+    status: data.status || 'available',
   })
 }
 
-export function createCustomPost(data) {
-  const posts = getCustomPosts()
+export function createCustomPost(data, { replacePrevious = false } = {}) {
   const newPost = buildCustomPostObject(data)
-  localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify([newPost, ...posts]))
+  const nextList = replacePrevious ? [newPost] : [newPost, ...getCustomPosts()]
+  localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify(nextList))
   return newPost
 }
 
+export function clearCustomPosts() {
+  localStorage.removeItem(CUSTOM_POSTS_KEY)
+}
+
 export function deleteCustomPost(postId) {
-  const posts = getCustomPosts()
-  const filtered = posts.filter((p) => String(p.id) !== String(postId))
+  const filtered = getCustomPosts().filter((p) => String(p.id) !== String(postId))
   localStorage.setItem(CUSTOM_POSTS_KEY, JSON.stringify(filtered))
   return filtered
 }
@@ -116,7 +104,7 @@ export function getCustomPostById(postId) {
     seller: {
       id: found.seller?.id ?? 'local-user',
       username: found.seller?.username ?? 'Tú',
-      picture: found.seller?.picture ?? ''
+      picture: found.seller?.picture ?? '',
     },
     card: {
       ...found.card,
@@ -128,9 +116,9 @@ export function getCustomPostById(postId) {
         pas: clampStat(baseStat - 3),
         dri: clampStat(baseStat),
         def: clampStat(baseStat - 20),
-        phy: clampStat(baseStat - 5)
-      }
-    }
+        phy: clampStat(baseStat - 5),
+      },
+    },
   }
 }
 
@@ -147,7 +135,7 @@ function getPostPosition(post) {
 }
 
 function getPostRarityName(post) {
-  return post.card?.rarity?.name ?? post.rareza ?? post.rarity ?? ''
+  return normalizeRarity(post.card?.rarity ?? post.rareza ?? post.rarity).name
 }
 
 function matchesFilters(post, filters = {}) {
@@ -163,7 +151,8 @@ function matchesFilters(post, filters = {}) {
   }
 
   if (filters.rareza && filters.rareza !== 'all') {
-    if (getPostRarityName(post) !== filters.rareza) return false
+    const filtroNorm = normalizeRarity(filters.rareza).name
+    if (getPostRarityName(post) !== filtroNorm) return false
   }
 
   if (filters.minMedia !== undefined && filters.minMedia !== '') {
@@ -227,6 +216,6 @@ export function mergeStoreResponse(apiData, filters, page, limit, sort) {
     results: paginated,
     total,
     page,
-    limit
+    limit,
   }
 }

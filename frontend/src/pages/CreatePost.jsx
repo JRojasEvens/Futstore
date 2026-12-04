@@ -1,213 +1,221 @@
-import { useMemo, useState } from 'react'
-import { Alert, Button, Card, Col, Container, Form, Row } from 'react-bootstrap'
+import { useState } from 'react'
+import { Alert, Button, Col, Form, Row } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import PlayerCard from '../components/PlayerCard.jsx'
-import { buildCustomPostObject, createCustomPost } from '../services/customPosts.js'
+import useToast from '../hooks/useToast.js'
+import { createCustomPost } from '../services/customPosts.js'
+import { POSITIONS, RARITIES } from '../utils/constants.js'
 
-const POSICIONES = ['POR', 'DFC', 'LI', 'LD', 'MCD', 'MC', 'MCO', 'EI', 'ED', 'DC']
-const RAREZAS = ['Bronce', 'Plata', 'Oro Común', 'Oro Único', 'Especial', 'Ícono']
+const INITIAL_FORM = {
+  nombre: '',
+  media: 85,
+  posicion: 'DC',
+  rareza: RARITIES[0]?.name || 'Común',
+  precio: 10000,
+  imagen: '',
+  descripcion: '',
+}
 
 export default function CreatePost() {
   const navigate = useNavigate()
-
-  const [nombre, setNombre] = useState('')
-  const [media, setMedia] = useState(82)
-  const [posicion, setPosicion] = useState('DC')
-  const [rareza, setRareza] = useState('Oro Único')
-  const [imagen, setImagen] = useState('')
-  const [imagenUrl, setImagenUrl] = useState('')
-  const [precio, setPrecio] = useState('')
+  const { notify } = useToast()
+  const [form, setForm] = useState(INITIAL_FORM)
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const previewImg = imagen || imagenUrl
-
-  const previewPost = useMemo(
-    () =>
-      buildCustomPostObject({
-        id: 'preview',
-        nombre: nombre.trim() || 'Nombre del jugador',
-        media,
-        posicion,
-        rareza,
-        imagen: previewImg.trim(),
-        precio
-      }),
-    [nombre, media, posicion, rareza, previewImg, precio]
-  )
+  const handleChange = (e) => {
+    const { name, value } = e.target
+    setForm((prev) => ({
+      ...prev,
+      [name]: name === 'media' || name === 'precio' ? Number(value) : value,
+    }))
+  }
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      setError('Selecciona un archivo de imagen válido (JPG, PNG, WEBP, etc.).')
-      return
-    }
-
-    if (file.size > 2 * 1024 * 1024) {
-      setError('La imagen debe pesar menos de 2 MB para guardarse en el navegador.')
-      return
-    }
-
-    setError('')
     const reader = new FileReader()
     reader.onload = () => {
-      setImagen(String(reader.result || ''))
-      setImagenUrl('')
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, imagen: reader.result }))
+      }
     }
     reader.readAsDataURL(file)
   }
 
-  const handleUrlChange = (e) => {
-    const value = e.target.value
-    setImagenUrl(value)
-    if (value.trim()) {
-      setImagen('')
-    }
-  }
-
   const handleSubmit = (e) => {
     e.preventDefault()
+    setError('')
 
-    if (!nombre.trim()) {
+    if (!form.nombre.trim()) {
       setError('Ingresa el nombre del jugador.')
       return
     }
 
-    const mediaNum = Number(media)
-    if (Number.isNaN(mediaNum) || mediaNum < 40 || mediaNum > 99) {
-      setError('La media debe ser un número entre 40 y 99.')
-      return
+    setSubmitting(true)
+    try {
+      createCustomPost(
+        {
+          ...form,
+          nombre: form.nombre.trim(),
+          media: Number(form.media) || 80,
+          precio: Number(form.precio) || 0,
+        },
+        { replacePrevious: true }
+      )
+      notify('Carta publicada y anteriores limpiadas')
+      navigate('/tienda')
+    } catch {
+      setError('No se pudo guardar la carta personalizada.')
+    } finally {
+      setSubmitting(false)
     }
+  }
 
-    if (!previewImg.trim()) {
-      setError('Sube una imagen o pega una URL de imagen.')
-      return
-    }
-
-    setError('')
-    createCustomPost({
-      nombre,
-      media: mediaNum,
-      posicion,
-      rareza,
-      imagen: previewImg.trim(),
-      precio
-    })
-
-    navigate('/tienda')
+  const previewPost = {
+    id: 'preview-card',
+    title: `${form.nombre || 'Jugador'} (${form.posicion})`,
+    price: Number(form.precio) || 0,
+    image_url: form.imagen,
+    status: 'available',
+    seller: { username: 'Tú' },
+    card: {
+      player_name: form.nombre || 'Jugador',
+      overall: Number(form.media) || 80,
+      position: form.posicion,
+      rarity: { name: form.rareza },
+    },
   }
 
   return (
-    <Container className="py-4">
-      <Row className="g-4">
-        <Col lg={7}>
-          <Card bg="dark" text="light" className="border-secondary">
-            <Card.Body className="p-4">
-              <h1 className="h3 mb-1">Crear carta personalizada</h1>
-              <p className="text-secondary mb-4">
-                Define el nombre, media, posición, rareza e imagen de tu carta.
-              </p>
+    <Row className="g-4 py-4">
+      <Col lg={7}>
+        <div className="form-panel">
+          <h1 className="h3 mb-3">Crear carta personalizada</h1>
+          {error && <Alert variant="danger">{error}</Alert>}
 
-              {error && <Alert variant="danger">{error}</Alert>}
+          <Form onSubmit={handleSubmit}>
+            <Form.Group className="mb-3" controlId="cardNombre">
+              <Form.Label>Nombre del jugador</Form.Label>
+              <Form.Control
+                type="text"
+                name="nombre"
+                value={form.nombre}
+                onChange={handleChange}
+                placeholder="Ej. Alexis Sánchez"
+              />
+            </Form.Group>
 
-              <Form onSubmit={handleSubmit} noValidate>
-                <Form.Group controlId="cardName" className="mb-3">
-                  <Form.Label>Nombre del jugador</Form.Label>
-                  <Form.Control
-                    type="text"
-                    placeholder="Ej. Lautaro Martínez"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    required
-                  />
-                </Form.Group>
-
-                <Row className="g-3 mb-3">
-                  <Col sm={4}>
-                    <Form.Group controlId="cardMedia">
-                      <Form.Label>Media (40–99)</Form.Label>
-                      <Form.Control
-                        type="number"
-                        min={40}
-                        max={99}
-                        value={media}
-                        onChange={(e) => setMedia(e.target.value)}
-                        required
-                      />
-                    </Form.Group>
-                  </Col>
-
-                  <Col sm={4}>
-                    <Form.Group controlId="cardPosition">
-                      <Form.Label>Posición</Form.Label>
-                      <Form.Select value={posicion} onChange={(e) => setPosicion(e.target.value)}>
-                        {POSICIONES.map((pos) => (
-                          <option key={pos} value={pos}>
-                            {pos}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-
-                  <Col sm={4}>
-                    <Form.Group controlId="cardRarity">
-                      <Form.Label>Rareza</Form.Label>
-                      <Form.Select value={rareza} onChange={(e) => setRareza(e.target.value)}>
-                        {RAREZAS.map((rar) => (
-                          <option key={rar} value={rar}>
-                            {rar}
-                          </option>
-                        ))}
-                      </Form.Select>
-                    </Form.Group>
-                  </Col>
-                </Row>
-
-                <Form.Group controlId="cardImageFile" className="mb-3">
-                  <Form.Label>Imagen (subir archivo)</Form.Label>
-                  <Form.Control type="file" accept="image/*" onChange={handleFileChange} />
-                </Form.Group>
-
-                <Form.Group controlId="cardImageUrl" className="mb-3">
-                  <Form.Label>O URL de la imagen</Form.Label>
-                  <Form.Control
-                    type="url"
-                    placeholder="https://.../jugador.png"
-                    value={imagenUrl}
-                    onChange={handleUrlChange}
-                  />
-                </Form.Group>
-
-                <Form.Group controlId="cardPrice" className="mb-4">
-                  <Form.Label>Precio (opcional)</Form.Label>
+            <Row className="g-3 mb-3">
+              <Col sm={4}>
+                <Form.Group controlId="cardMedia">
+                  <Form.Label>Media (OVR)</Form.Label>
                   <Form.Control
                     type="number"
-                    min={0}
-                    placeholder="Ej. 25000"
-                    value={precio}
-                    onChange={(e) => setPrecio(e.target.value)}
+                    name="media"
+                    min={40}
+                    max={99}
+                    value={form.media}
+                    onChange={handleChange}
                   />
                 </Form.Group>
+              </Col>
 
-                <Button type="submit" variant="primary" className="w-100">
-                  Guardar y publicar en tienda
-                </Button>
-              </Form>
-            </Card.Body>
-          </Card>
-        </Col>
+              <Col sm={4}>
+                <Form.Group controlId="cardPosicion">
+                  <Form.Label>Posición</Form.Label>
+                  <Form.Select name="posicion" value={form.posicion} onChange={handleChange}>
+                    {POSITIONS.map((pos) => (
+                      <option key={pos} value={pos}>
+                        {pos}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
 
-        <Col lg={5}>
-          <Card bg="dark" text="light" className="border-secondary">
-            <Card.Body className="p-4 d-flex flex-column align-items-center">
-              <h2 className="h5 mb-3">Vista previa</h2>
-              <PlayerCard post={previewPost} preview size="md" />
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+              <Col sm={4}>
+                <Form.Group controlId="cardRareza">
+                  <Form.Label>Rareza</Form.Label>
+                  <Form.Select name="rareza" value={form.rareza} onChange={handleChange}>
+                    {RARITIES.map((rarity) => (
+                      <option key={rarity.id ?? rarity.name} value={rarity.name}>
+                        {rarity.name}
+                      </option>
+                    ))}
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Row className="g-3 mb-3">
+              <Col sm={6}>
+                <Form.Group controlId="cardPrecio">
+                  <Form.Label>Precio (monedas)</Form.Label>
+                  <Form.Control
+                    type="number"
+                    name="precio"
+                    min={0}
+                    step={100}
+                    value={form.precio}
+                    onChange={handleChange}
+                  />
+                </Form.Group>
+              </Col>
+
+              <Col sm={6}>
+                <Form.Group controlId="cardImagenArchivo">
+                  <Form.Label>Subir imagen</Form.Label>
+                  <Form.Control type="file" accept="image/*" onChange={handleFileChange} />
+                </Form.Group>
+              </Col>
+            </Row>
+
+            <Form.Group className="mb-3" controlId="cardImagenUrl">
+              <Form.Label>O URL de imagen</Form.Label>
+              <Form.Control
+                type="text"
+                name="imagen"
+                value={form.imagen}
+                onChange={handleChange}
+                placeholder="https://..."
+              />
+            </Form.Group>
+
+            <Form.Group className="mb-4" controlId="cardDescripcion">
+              <Form.Label>Descripción</Form.Label>
+              <Form.Control
+                as="textarea"
+                rows={2}
+                name="descripcion"
+                value={form.descripcion}
+                onChange={handleChange}
+                placeholder="Detalles de la carta..."
+              />
+            </Form.Group>
+
+            <div className="d-flex gap-2">
+              <Button type="submit" variant="primary" disabled={submitting}>
+                {submitting ? 'Publicando…' : 'Publicar carta'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline-secondary"
+                onClick={() => setForm(INITIAL_FORM)}
+              >
+                Limpiar formulario
+              </Button>
+            </div>
+          </Form>
+        </div>
+      </Col>
+
+      <Col lg={5}>
+        <div className="preview-card">
+          <h2 className="h6 text-secondary mb-2 text-center">Vista previa</h2>
+          <PlayerCard post={previewPost} preview size="lg" />
+        </div>
+      </Col>
+    </Row>
   )
 }
