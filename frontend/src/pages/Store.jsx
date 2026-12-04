@@ -7,19 +7,24 @@ import PostGrid from '../components/PostGrid.jsx'
 import useFetch from '../hooks/useFetch.js'
 import usePostFilters from '../hooks/usePostFilters.js'
 import { api, getErrorMessage } from '../services/index.js'
+import { mergeStoreResponse } from '../services/customPosts.js'
 import { PAGE_SIZE, SORT_OPTIONS } from '../utils/constants.js'
 
 export default function Store() {
   const { filters, setFilters, reset } = usePostFilters()
   const page = Number(filters.page) || 1
 
-  // Parámetros enviados a GET /posts (sin los vacíos)
   const query = useMemo(() => {
     const all = { ...filters, page, limit: PAGE_SIZE }
     return Object.fromEntries(Object.entries(all).filter(([, v]) => v !== ''))
   }, [filters, page])
 
   const { data, loading, error } = useFetch(() => api.getPosts(query), [query])
+
+  const storeData = useMemo(
+    () => mergeStoreResponse(data, filters, page, PAGE_SIZE, filters.sort),
+    [data, filters, page]
+  )
 
   const apply = ({ sort: _sort, page: _page, ...rest }) => setFilters(rest)
 
@@ -34,14 +39,18 @@ export default function Store() {
             <div>
               <h1 className="h3 mb-0">Tienda de cartas</h1>
               <p className="text-secondary mb-0" aria-live="polite">
-                {data ? `${data.total} ${data.total === 1 ? 'publicación' : 'publicaciones'}` : 'Buscando…'}
+                {storeData
+                  ? `${storeData.total} ${storeData.total === 1 ? 'publicación' : 'publicaciones'}`
+                  : 'Buscando…'}
               </p>
             </div>
             <Form.Group controlId="sort" className="d-flex align-items-center gap-2">
               <Form.Label className="mb-0 text-nowrap">Ordenar por</Form.Label>
               <Form.Select value={filters.sort} onChange={(e) => setFilters({ sort: e.target.value })}>
                 {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
                 ))}
               </Form.Select>
             </Form.Group>
@@ -49,13 +58,21 @@ export default function Store() {
 
           {loading && <Loader label="Buscando cartas…" />}
           {error && <Alert variant="danger">{getErrorMessage(error, 'No pudimos cargar la tienda.')}</Alert>}
-          {data && !loading && (
+          {storeData && !loading && (
             <>
               <PostGrid
-                posts={data.results}
-                empty={{ title: 'No hay cartas con esos filtros', text: 'Prueba quitando algún filtro o buscando otro jugador.' }}
+                posts={storeData.results}
+                empty={{
+                  title: 'No hay cartas con esos filtros',
+                  text: 'Prueba quitando algún filtro o buscando otro jugador.'
+                }}
               />
-              <Pagination page={data.page} total={data.total} limit={data.limit} onChange={(p) => setFilters({ page: String(p) })} />
+              <Pagination
+                page={storeData.page}
+                total={storeData.total}
+                limit={storeData.limit}
+                onChange={(p) => setFilters({ page: String(p) })}
+              />
             </>
           )}
         </Col>
